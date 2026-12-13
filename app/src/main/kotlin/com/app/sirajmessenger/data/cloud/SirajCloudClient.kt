@@ -105,9 +105,9 @@ object CloudErrorTranslator {
             "rate limit" in msg || "only request this after" in msg ->
                 "الرجاء الانتظار قليلاً قبل طلب رمز تأكيد جديد."
             "profiles_siraj_id_key" in msg || "duplicate key" in msg ->
-                "معرّف سراج هذا مستخدم من شخص آخر. اختر معرّفاً مختلفاً."
+                "معرّف ظل هذا مستخدم من شخص آخر. اختر معرّفاً مختلفاً."
             "user not found" in msg ->
-                "لم يُعثر على مستخدم مسجل بهذا المعرّف في قاعدة بيانات سراج."
+                "لم يُعثر على مستخدم مسجل بهذا المعرّف في قاعدة بيانات ظل."
             "yourself" in msg ->
                 "لا يمكنك بدء محادثة مباشرة مع نفسك — استخدم «ملاحظاتي الخاصة»."
             "unable to resolve host" in msg || "failed to connect" in msg || "timeout" in msg ->
@@ -574,7 +574,7 @@ class SirajCloudClient(private val storage: SirajStorage) {
                 runCatching {
                     val obj = json.parseToJsonElement(body).jsonObject
                     val convId = obj["conversationId"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
-                    val title = obj["title"]?.jsonPrimitive?.contentOrNull ?: "مجموعة سراج"
+                    val title = obj["title"]?.jsonPrimitive?.contentOrNull ?: "مجموعة ظل"
                     val desc = obj["description"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     Triple(convId, title, desc)
                 }.getOrNull()
@@ -619,7 +619,7 @@ class SirajCloudClient(private val storage: SirajStorage) {
                         val createdIso = o["created_at"]?.jsonPrimitive?.contentOrNull
                         CommunityPost(
                             id = id,
-                            authorName = o["author_name"]?.jsonPrimitive?.contentOrNull ?: "مستخدم سراج",
+                            authorName = o["author_name"]?.jsonPrimitive?.contentOrNull ?: "مستخدم ظل",
                             authorHandle = o["author_handle"]?.jsonPrimitive?.contentOrNull ?: "@siraj",
                             text = text,
                             createdAtLabel = formatIsoTime(createdIso),
@@ -671,7 +671,7 @@ class SirajCloudClient(private val storage: SirajStorage) {
                         val expiresMs = parseIsoMillis(o["expires_at"]?.jsonPrimitive?.contentOrNull)
                         SocialStory(
                             id = id,
-                            authorName = o["author_name"]?.jsonPrimitive?.contentOrNull ?: "مستخدم سراج",
+                            authorName = o["author_name"]?.jsonPrimitive?.contentOrNull ?: "مستخدم ظل",
                             authorHandle = o["author_handle"]?.jsonPrimitive?.contentOrNull ?: "@siraj",
                             text = text,
                             bgColorHex = o["bg_color_hex"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0xFF1E3A8AL,

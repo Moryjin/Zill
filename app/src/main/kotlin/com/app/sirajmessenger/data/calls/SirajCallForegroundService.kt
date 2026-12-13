@@ -26,7 +26,7 @@ class SirajCallForegroundService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val peerName = intent?.getStringExtra(EXTRA_PEER_NAME).orEmpty().ifBlank { "مكالمة سراج" }
+        val peerName = intent?.getStringExtra(EXTRA_PEER_NAME).orEmpty().ifBlank { "مكالمة ظل" }
         ensureChannel()
         val notification = buildNotification(peerName)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -47,7 +47,7 @@ class SirajCallForegroundService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 val ch = NotificationChannel(
                     CHANNEL_ID,
-                    "مكالمات سراج الصوتية",
+                    "مكالمات ظل الصوتية",
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
                     description = "إشعار استمرار المكالمة الصوتية النشطة في الخلفية"

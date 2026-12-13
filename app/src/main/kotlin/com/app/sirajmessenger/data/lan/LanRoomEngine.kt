@@ -94,7 +94,7 @@ class LanRoomEngine(context: Context) {
     private var activeJob: Job? = null
     private var nsdRegistrationListener: NsdManager.RegistrationListener? = null
     private var nsdDiscoveryListener: NsdManager.DiscoveryListener? = null
-    private var localSenderName: String = "مستخدم سراج"
+    private var localSenderName: String = "مستخدم ظل"
 
     fun startDiscovery() {
         stopDiscovery()
@@ -121,7 +121,7 @@ class LanRoomEngine(context: Context) {
                             val ip = resolved.host?.hostAddress ?: return
                             val parts = resolved.serviceName.split("|")
                             val code = parts.getOrNull(1)?.uppercase(Locale.ROOT).orEmpty()
-                            val hostName = parts.getOrNull(2).orEmpty().ifBlank { "غرفة سراج" }
+                            val hostName = parts.getOrNull(2).orEmpty().ifBlank { "غرفة ظل" }
                             if (code.isBlank() || ip == _state.value.hostIp && _state.value.mode == LanRoomMode.HOSTING) {
                                 return
                             }
@@ -155,7 +155,7 @@ class LanRoomEngine(context: Context) {
 
     fun startHost(hostName: String) {
         stopRoom()
-        localSenderName = hostName.trim().ifBlank { "مضيف سراج" }
+        localSenderName = hostName.trim().ifBlank { "مضيف ظل" }
         val roomCode = generateRoomCode()
         val ip = detectLocalIpv4()
 
@@ -279,7 +279,7 @@ class LanRoomEngine(context: Context) {
 
     fun joinRoom(hostIp: String, roomCode: String, guestName: String, port: Int = SIRAJ_LAN_PORT) {
         stopRoom()
-        localSenderName = guestName.trim().ifBlank { "ضيف سراج" }
+        localSenderName = guestName.trim().ifBlank { "ضيف ظل" }
         val cleanIp = hostIp.trim()
         val cleanCode = roomCode.trim().uppercase(Locale.ROOT)
 

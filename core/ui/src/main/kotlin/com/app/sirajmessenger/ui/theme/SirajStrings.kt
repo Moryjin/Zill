@@ -63,8 +63,8 @@ data class SirajStrings(
 )
 
 val ArabicSirajStrings = SirajStrings(
-    appName = "سراج",
-    splashTagline = "مراسلة عربية أهدأ، أسرع، ومستقلة",
+    appName = "ظل",
+    splashTagline = "خصوصية بالتصميم. جاهز دون إنترنت.",
     tabChats = "المحادثات",
     tabLan = "قريب منك",
     tabCommunity = "المجتمع",
@@ -121,8 +121,8 @@ val ArabicSirajStrings = SirajStrings(
 )
 
 val EnglishSirajStrings = SirajStrings(
-    appName = "Siraj",
-    splashTagline = "Calmer, faster, sovereign Arabic-first messaging",
+    appName = "Zill",
+    splashTagline = "Private by design. Offline-Ready.",
     tabChats = "Chats",
     tabLan = "Nearby",
     tabCommunity = "Feed",

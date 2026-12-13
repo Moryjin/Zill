@@ -996,7 +996,7 @@ class SirajCallEngine(
         val s = _state.value
         return CallLogEntry(
             id = "call-${System.currentTimeMillis()}",
-            peerName = s.peerName.ifBlank { "مكالمة سراج" },
+            peerName = s.peerName.ifBlank { "مكالمة ظل" },
             peerHandle = s.peerHandle,
             conversationId = s.conversationId,
             type = s.callType,

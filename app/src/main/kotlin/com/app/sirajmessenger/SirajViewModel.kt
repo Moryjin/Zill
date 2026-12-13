@@ -256,7 +256,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun completeOnboardingStandalone(name: String, handle: String) {
-        val cleanName = name.trim().ifBlank { "مستخدم سراج" }
+        val cleanName = name.trim().ifBlank { "مستخدم ظل" }
         val cleanId = handle.trim().trimStart('@').lowercase(Locale.ROOT)
             .replace(Regex("[^a-z0-9._-]"), "")
             .ifBlank { "siraj.user" }
@@ -671,7 +671,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
                         for (row in rows) {
                             val handle = row.peerSirajId?.let { "@$it" } ?: "@siraj"
                             val displayName = row.peerDisplayName?.takeIf { it.isNotBlank() }
-                                ?: row.peerSirajId ?: "محادثة سراج"
+                                ?: row.peerSirajId ?: "محادثة ظل"
                             val timeLabel = SirajCloudClient.formatIsoTime(row.lastMessageAt)
                             val existing = chats.find { it.id == row.conversationId }
                             chats = if (existing != null) {
@@ -758,7 +758,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
                                 name = match.peerDisplayName,
                                 handle = "@${match.peerSirajId}",
                                 avatarColorHex = 0xFF0F766EL,
-                                lastMessage = "متصل عبر سحابة سراج",
+                                lastMessage = "متصل عبر سحابة ظل",
                                 updatedAtLabel = "الآن",
                                 verified = match.peerVerified,
                                 isCloud = true,
@@ -1324,7 +1324,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
         val cleanTitle = title.trim()
         if (cleanTitle.length < 2) return null
         val myHandle = _state.value.profile.sirajId.takeIf { it.isNotBlank() }?.let { "@$it" } ?: "@siraj"
-        val myName = _state.value.profile.name.ifBlank { "مستخدم سراج" }
+        val myName = _state.value.profile.name.ifBlank { "مستخدم ظل" }
         val localCode = "GRP-" + java.util.UUID.randomUUID().toString().replace("-", "").take(6).uppercase(Locale.ROOT)
         val cloudResult = if (_cloudSignedIn.value) {
             runCatching { cloud.createCloudGroup(cleanTitle, description.trim(), isPublic, localCode) }.getOrNull()
@@ -1382,7 +1382,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
         val title = cloudJoined?.second ?: "مجموعة ($clean)"
         val desc = cloudJoined?.third.orEmpty()
         val myHandle = _state.value.profile.sirajId.takeIf { it.isNotBlank() }?.let { "@$it" } ?: "@siraj"
-        val myName = _state.value.profile.name.ifBlank { "مستخدم سراج" }
+        val myName = _state.value.profile.name.ifBlank { "مستخدم ظل" }
         val info = SirajGroupInfo(
             groupId = groupId,
             title = title,
@@ -1483,7 +1483,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
         val clean = text.trim()
         if (clean.length < 2) return false
         val profile = _state.value.profile
-        val authorName = profile.name.ifBlank { "مستخدم سراج" }
+        val authorName = profile.name.ifBlank { "مستخدم ظل" }
         val authorHandle = if (profile.sirajId.isNotBlank()) "@${profile.sirajId}" else "@siraj"
         val post = CommunityPost(
             id = "post-${System.currentTimeMillis()}",
@@ -1509,7 +1509,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
         val profile = _state.value.profile
         val comment = PostComment(
             id = "cmt-${System.currentTimeMillis()}",
-            authorName = profile.name.ifBlank { "مستخدم سراج" },
+            authorName = profile.name.ifBlank { "مستخدم ظل" },
             authorHandle = if (profile.sirajId.isNotBlank()) "@${profile.sirajId}" else "@siraj",
             text = clean,
             createdAtLabel = "الآن",
@@ -1529,7 +1529,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
         if (clean.isEmpty()) return false
         val now = System.currentTimeMillis()
         val profile = _state.value.profile
-        val authorName = profile.name.ifBlank { "مستخدم سراج" }
+        val authorName = profile.name.ifBlank { "مستخدم ظل" }
         val authorHandle = if (profile.sirajId.isNotBlank()) "@${profile.sirajId}" else "@siraj"
         val story = SocialStory(
             id = "story-$now",
@@ -1671,7 +1671,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
     fun startCall(chatId: String, callType: CallType) {
         val chat = _state.value.chats.find { it.id == chatId } ?: return
         val profile = _state.value.profile
-        val myName = profile.name.ifBlank { "مستخدم سراج" }
+        val myName = profile.name.ifBlank { "مستخدم ظل" }
         val myHandle = if (profile.sirajId.isNotBlank()) "@${profile.sirajId}" else "@siraj"
         callEngine.startOutgoingCall(
             conversationId = chatId,
@@ -1687,7 +1687,7 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
 
     fun acceptIncomingCall(offer: IncomingCallOffer) {
         val profile = _state.value.profile
-        val myName = profile.name.ifBlank { "مستخدم سراج" }
+        val myName = profile.name.ifBlank { "مستخدم ظل" }
         val myHandle = if (profile.sirajId.isNotBlank()) "@${profile.sirajId}" else "@siraj"
         callEngine.acceptIncomingCall(
             offer = offer,

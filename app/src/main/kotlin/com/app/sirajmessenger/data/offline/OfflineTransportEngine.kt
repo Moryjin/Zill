@@ -126,7 +126,7 @@ class BluetoothRoomEngine(context: Context) {
     private var activeSocket: BluetoothSocket? = null
     private var activeWriter: BufferedWriter? = null
     private var activeJob: Job? = null
-    private var localSenderName: String = "مستخدم سراج"
+    private var localSenderName: String = "مستخدم ظل"
 
     fun hasBluetoothPermission(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -189,7 +189,7 @@ class BluetoothRoomEngine(context: Context) {
             return
         }
 
-        localSenderName = hostName.trim().ifBlank { "مضيف سراج" }
+        localSenderName = hostName.trim().ifBlank { "مضيف ظل" }
         val roomCode = LanRoomEngine.generateRoomCode()
 
         activeJob = scope.launch {
@@ -232,7 +232,7 @@ class BluetoothRoomEngine(context: Context) {
             _state.update { it.copy(error = "أدخل رمز الغرفة (مثل SIRAJ-AB12).") }
             return
         }
-        localSenderName = guestName.trim().ifBlank { "ضيف سراج" }
+        localSenderName = guestName.trim().ifBlank { "ضيف ظل" }
 
         activeJob = scope.launch {
             try {

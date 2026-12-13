@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">سراج</string>
-    <string name="app_tagline">مراسلة عربية أهدأ، أسرع، ومستقلة</string>
+    <string name="app_name">ظل</string>
+    <string name="app_tagline">خصوصية بالتصميم. جاهز دون إنترنت.</string>
     <string name="cd_back">رجوع</string>
     <string name="cd_send">إرسال</string>
     <string name="cd_voice_call">مكالمة صوتية</string>

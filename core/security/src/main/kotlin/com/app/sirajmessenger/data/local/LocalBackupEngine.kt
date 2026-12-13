@@ -143,11 +143,11 @@ object LocalBackupEngine {
         val envelope = try {
             json.decodeFromString<SirajBackupEnvelope>(raw)
         } catch (_: Exception) {
-            return BackupParseResult.Failure("الملف ليس نسخة احتياطية صالحة بصيغة سراج JSON.")
+            return BackupParseResult.Failure("الملف ليس نسخة احتياطية صالحة بصيغة ظل JSON.")
         }
 
         if (envelope.format != "siraj-backup") {
-            return BackupParseResult.Failure("صيغة الملف غير مدعومة كنسخة احتياطية من سراج.")
+            return BackupParseResult.Failure("صيغة الملف غير مدعومة كنسخة احتياطية من ظل.")
         }
 
         val serializedData = compactJson.encodeToString(envelope.data)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Siraj</string>
-    <string name="app_tagline">Calmer, faster, sovereign Arabic-first messaging</string>
+    <string name="app_name">Zill</string>
+    <string name="app_tagline">Private by design. Offline-Ready.</string>
     <string name="cd_back">Back</string>
     <string name="cd_send">Send</string>
     <string name="cd_voice_call">Voice Call</string>
