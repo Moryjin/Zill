@@ -185,7 +185,6 @@ fun ChatsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background)
             .statusBarsPadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -592,8 +591,8 @@ fun ChatsScreen(
 
         FloatingActionButton(
             onClick = onOpenAddFriend,
-            containerColor = palette.primary,
-            contentColor = palette.primaryInk,
+            containerColor = palette.mint,
+            contentColor = Color(0xFF04201C),
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
             shape = CircleShape,
             modifier = Modifier
@@ -665,7 +664,6 @@ private fun FlatChatRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.background)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

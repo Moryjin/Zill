@@ -116,8 +116,10 @@ val SirajLightPalette = SirajPalette(
     surface = Color(0xFFFFFFFF),
     elevated = Color(0xFFECEFF4),
     border = Color(0x140F172A),           // 8% hairline for dividers & cards
-    inputBorder = Color(0xFF7B8698),      // 3.6:1 contrast on #FFFFFF (WCAG >= 3:1)
+    inputBorder = Color(0xFF7B8698),      // 3.68:1 contrast on #FFFFFF (WCAG >= 3:1)
     inputBorderFocused = Color(0xFF0F766E),
+    ambientOrbPrimary = Color(0x120F766E),
+    ambientOrbSecondary = Color(0x0D1E293B),
     text = Color(0xFF0F172A),             // 16.65:1 on #F6F7F9
     muted = Color(0xFF475569),            // 7.58:1 on #FFFFFF
     primary = Color(0xFF0F172A),
@@ -140,22 +142,24 @@ val SirajLightPalette = SirajPalette(
     theirBubble = Color(0xFFFFFFFF),
 )
 
-/** Zill Matte Stealth Dark — obsidian canvas, hairline borders, Crisp Platinum & Spectral Teal. */
+/** Zill Obsidian Eclipse Dark — layered obsidian depth, subtle moonlight wash, Obsidian-Teal bubbles. */
 val SirajDarkPalette = SirajPalette(
     isDark = true,
     isLiquidGlass = false,
-    background = Color(0xFF080A0E),
+    background = Color(0xFF07090D),
     surface = Color(0xFF10141C),
-    elevated = Color(0xFF171D28),
-    border = Color(0x12FFFFFF),           // 7% hairline for dividers & cards
-    inputBorder = Color(0xFF5E6B80),      // 3.49:1 on #10141C, 3.18:1 on #171D28 (WCAG >= 3:1)
+    elevated = Color(0xFF181F2C),
+    border = Color(0x14FFFFFF),           // 8% refined hairline
+    inputBorder = Color(0xFF5E6B80),      // 3.49:1 on #10141C, 3.18:1 on #181F2C (WCAG >= 3:1)
     inputBorderFocused = Color(0xFF2DD4BF),
-    text = Color(0xFFF3F4F6),             // 18.0:1 on #080A0E
-    muted = Color(0xFF94A3B8),            // 7.73:1 on #080A0E, 7.19:1 on #10141C
-    primary = Color(0xFFE2E8F0),          // Crisp Platinum (16.07:1 with #080A0E ink)
-    primaryInk = Color(0xFF080A0E),
+    ambientOrbPrimary = Color(0x261B2E4B),
+    ambientOrbSecondary = Color(0x142DD4BF),
+    text = Color(0xFFF3F4F6),             // 18.2:1 on #07090D
+    muted = Color(0xFF94A3B8),            // 7.19:1 on #10141C
+    primary = Color(0xFFE2E8F0),          // Crisp Platinum (16.2:1 with #07090D ink)
+    primaryInk = Color(0xFF07090D),
     primarySoft = Color(0x1AE2E8F0),
-    accent = Color(0xFF2DD4BF),           // Spectral Teal (10.64:1 on #080A0E)
+    accent = Color(0xFF2DD4BF),           // Spectral Teal (10.7:1 on #07090D)
     accentSoft = Color(0x1F2DD4BF),
     mint = Color(0xFF2DD4BF),
     mintSoft = Color(0x1F2DD4BF),
@@ -166,22 +170,24 @@ val SirajDarkPalette = SirajPalette(
     nightCard = Color(0xFF0D1119),
     nightText = Color(0xFFF3F4F6),
     nightMuted = Color(0xFF94A3B8),
-    myBubble = Color(0xFF1F2B3D),         // 12.97:1 text contrast, clear separation at low brightness
-    myBubbleText = Color(0xFFF3F4F6),
-    myBubbleBorder = Color(0x3D2DD4BF),
-    theirBubble = Color(0xFF121721),
+    myBubble = Color(0xFF0F3D3E),         // Rich deep Obsidian-Teal (11.5:1 text contrast)
+    myBubbleText = Color(0xFFF8FAFC),
+    myBubbleBorder = Color(0x452DD4BF),
+    theirBubble = Color(0xFF141A24),
 )
 
 /** Zill Pure Black AMOLED — zero-pixel background with calibrated elevated surfaces. */
 val SirajAmoledPalette = SirajDarkPalette.copy(
     background = Color(0xFF000000),
     surface = Color(0xFF0A0D13),
-    elevated = Color(0xFF121721),
+    elevated = Color(0xFF131822),
     border = Color(0x16FFFFFF),
     inputBorder = Color(0xFF5E6B80),
+    ambientOrbPrimary = Color.Transparent,
+    ambientOrbSecondary = Color.Transparent,
     nightCard = Color(0xFF07090D),
-    myBubble = Color(0xFF1B2636),
-    theirBubble = Color(0xFF0E131B),
+    myBubble = Color(0xFF0D3537),
+    theirBubble = Color(0xFF0F141D),
 )
 
 /** Retired aliases kept only for source compatibility; always map to Matte Stealth palettes. */
@@ -314,50 +320,50 @@ val SirajTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = ReadexProFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 27.sp,
-        lineHeight = 36.sp,
+        fontSize = 25.sp,
+        lineHeight = 33.sp,
         letterSpacing = 0.sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = ReadexProFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 21.sp,
-        lineHeight = 29.sp,
+        fontSize = 20.sp,
+        lineHeight = 27.sp,
         letterSpacing = 0.sp,
     ),
     titleLarge = TextStyle(
         fontFamily = ReadexProFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 26.sp,
+        fontSize = 17.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.sp,
     ),
     titleMedium = TextStyle(
         fontFamily = ReadexProFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.5.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.5.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = IbmPlexArabicFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.5.sp,
-        lineHeight = 24.5.sp,
+        fontSize = 15.sp,
+        lineHeight = 23.sp,
         letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = IbmPlexArabicFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 22.sp,
+        fontSize = 13.5.sp,
+        lineHeight = 20.5.sp,
         letterSpacing = 0.sp,
     ),
     bodySmall = TextStyle(
         fontFamily = IbmPlexArabicFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.5.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
         letterSpacing = 0.sp,
     ),
     labelLarge = TextStyle(

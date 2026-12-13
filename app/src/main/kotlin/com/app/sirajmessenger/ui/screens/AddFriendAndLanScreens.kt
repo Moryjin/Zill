@@ -276,6 +276,7 @@ fun LanRoomScreen(
     var msgText by remember { mutableStateOf("") }
     var btMsgText by remember { mutableStateOf("") }
     var showQr by remember { mutableStateOf(false) }
+    var showManualJoin by remember { mutableStateOf(false) }
 
     val btPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -295,46 +296,48 @@ fun LanRoomScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background)
             .statusBarsPadding()
             .imePadding(),
     ) {
-        SirajTopBar(title = "التواصل المحلي (بدون إنترنت)", onBack = onBack)
+        SirajTopBar(title = "قريب منك · دون إنترنت", onBack = onBack)
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Milestone 8: Modular Offline Transport Selector (Wi-Fi LAN AEAD vs Bluetooth Classic RFCOMM AEAD)
+            // Sleek Pill Segmented Switcher (Wi-Fi LAN vs Bluetooth)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(palette.surface)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Surface(
                     onClick = { selectedTransport = OfflineTransportKind.WIFI_LAN_AEAD },
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) palette.primary else palette.surface,
-                    border = BorderStroke(1.dp, palette.border),
+                    shape = RoundedCornerShape(99.dp),
+                    color = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) palette.mint else androidx.compose.ui.graphics.Color.Transparent,
                     modifier = Modifier.weight(1f),
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
+                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 10.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             Icons.Rounded.Wifi,
                             contentDescription = null,
-                            tint = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) palette.primaryInk else palette.text,
-                            modifier = Modifier.size(17.dp),
+                            tint = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) androidx.compose.ui.graphics.Color(0xFF04201C) else palette.muted,
+                            modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "الشبكة المحلية",
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) palette.primaryInk else palette.text,
+                            color = if (selectedTransport == OfflineTransportKind.WIFI_LAN_AEAD) androidx.compose.ui.graphics.Color(0xFF04201C) else palette.muted,
                         )
                     }
                 }
@@ -343,27 +346,26 @@ fun LanRoomScreen(
                         selectedTransport = OfflineTransportKind.BLUETOOTH_RFCOMM
                         vm.bluetoothEngine.refreshBondedPeers()
                     },
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) palette.primary else palette.surface,
-                    border = BorderStroke(1.dp, palette.border),
+                    shape = RoundedCornerShape(99.dp),
+                    color = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) palette.mint else androidx.compose.ui.graphics.Color.Transparent,
                     modifier = Modifier.weight(1f),
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
+                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 10.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             Icons.Rounded.Bluetooth,
                             contentDescription = null,
-                            tint = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) palette.primaryInk else palette.text,
-                            modifier = Modifier.size(17.dp),
+                            tint = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) androidx.compose.ui.graphics.Color(0xFF04201C) else palette.muted,
+                            modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "البلوتوث",
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) palette.primaryInk else palette.text,
+                            color = if (selectedTransport == OfflineTransportKind.BLUETOOTH_RFCOMM) androidx.compose.ui.graphics.Color(0xFF04201C) else palette.muted,
                         )
                     }
                 }
@@ -613,67 +615,70 @@ fun LanRoomScreen(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    // Hero Open-Canvas Spectral Teal Radar (zero clunky card box trapping the sonar!)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        LiveLanSonarRadarCanvas(
+                            peerCount = room.discoveredRooms.size,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            text = if (room.discoveredRooms.isEmpty()) {
+                                "يمسح ظل الشبكة المحلية تلقائياً بحثاً عن غرف قريبة…"
+                            } else {
+                                "تم رصد ${room.discoveredRooms.size} غرفة قريبة جاهزة للاتصال"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (room.discoveredRooms.isEmpty()) palette.muted else palette.mint,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+
                     Button(
                         onClick = { vm.lanEngine.startHost(senderName) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(99.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = palette.primary,
-                            contentColor = palette.primaryInk,
+                            containerColor = palette.mint,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF04201C),
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(54.dp),
+                            .height(52.dp),
                     ) {
-                        Text("إنشاء غرفة LAN على هاتفي", style = MaterialTheme.typography.titleMedium)
+                        Text("إنشاء غرفة محلية فورية", style = MaterialTheme.typography.titleMedium)
                     }
 
-                    // Automatic NSD / mDNS Nearby Rooms Discovery!
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = palette.surface,
-                        border = BorderStroke(1.dp, palette.border),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(Icons.Rounded.Radar, contentDescription = null, tint = palette.mint, modifier = Modifier.size(19.dp))
-                                Text("الغرف القريبة المكتشفة تلقائياً", style = MaterialTheme.typography.titleMedium, color = palette.text)
-                            }
-                            LiveLanSonarRadarCanvas(
-                                peerCount = room.discoveredRooms.size,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            if (room.discoveredRooms.isEmpty()) {
-                                Text(
-                                    "يبحث ظل تلقائياً عن غرف مفتوحة على نفس شبكة Wi-Fi…",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = palette.muted,
-                                )
-                            } else {
-                                room.discoveredRooms.forEach { found ->
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = palette.elevated,
-                                        modifier = Modifier.fillMaxWidth(),
+                    if (room.discoveredRooms.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            room.discoveredRooms.forEach { found ->
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = palette.surface,
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
-                                        Row(
-                                            modifier = Modifier.padding(12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(found.hostName, style = MaterialTheme.typography.titleMedium, color = palette.text)
+                                            Text("${found.hostIp} · ${found.roomCode}", style = MaterialTheme.typography.bodySmall, color = palette.muted)
+                                        }
+                                        Button(
+                                            onClick = { vm.lanEngine.joinRoom(found.hostIp, found.roomCode, senderName, found.port) },
+                                            shape = RoundedCornerShape(99.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = palette.mint, contentColor = androidx.compose.ui.graphics.Color(0xFF04201C)),
                                         ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(found.hostName, style = MaterialTheme.typography.titleMedium, color = palette.text)
-                                                Text("${found.hostIp} · ${found.roomCode}", style = MaterialTheme.typography.bodySmall, color = palette.muted)
-                                            }
-                                            Button(
-                                                onClick = { vm.lanEngine.joinRoom(found.hostIp, found.roomCode, senderName, found.port) },
-                                                shape = RoundedCornerShape(12.dp),
-                                                colors = ButtonDefaults.buttonColors(containerColor = palette.mint, contentColor = palette.primaryInk),
-                                            ) {
-                                                Text("انضمام", style = MaterialTheme.typography.labelLarge)
-                                            }
+                                            Text("انضمام", style = MaterialTheme.typography.labelLarge)
                                         }
                                     }
                                 }
@@ -681,54 +686,69 @@ fun LanRoomScreen(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = palette.surface,
+                    OutlinedButton(
+                        onClick = { showManualJoin = !showManualJoin },
+                        shape = RoundedCornerShape(99.dp),
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("أو انضم يدوياً / عبر رابط دعوة", style = MaterialTheme.typography.titleMedium, color = palette.text)
-                            OutlinedTextField(
-                                value = hostInput,
-                                onValueChange = { v ->
-                                    val parsed = QrCodeUtils.parseInvite(v)
-                                    if (parsed is ParsedSirajInvite.LanRoom) {
-                                        hostInput = parsed.host
-                                        codeInput = parsed.code
-                                    } else {
-                                        hostInput = v
-                                    }
-                                },
-                                label = { Text("عنوان IP أو رابط siraj://lan?...") },
-                                singleLine = true,
-                                colors = sirajTextFieldColors(),
-                                shape = RoundedCornerShape(13.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedTextField(
-                                value = codeInput,
-                                onValueChange = { codeInput = it.uppercase() },
-                                label = { Text("رمز الغرفة (مثل SIRAJ-AB12)") },
-                                singleLine = true,
-                                colors = sirajTextFieldColors(),
-                                shape = RoundedCornerShape(13.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    if (hostInput.isNotBlank() && codeInput.isNotBlank()) {
-                                        vm.lanEngine.joinRoom(hostInput, codeInput, senderName)
-                                    }
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text("انضم إلى الغرفة", color = palette.primary, style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            if (showManualJoin) "إخفاء الانضمام اليدوي" else "انضمام يدوي برمز الغرفة أو رابط الدعوة",
+                            color = palette.muted,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+
+                    if (showManualJoin) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = palette.surface,
+                            border = BorderStroke(1.dp, palette.border),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(
+                                    value = hostInput,
+                                    onValueChange = { v ->
+                                        val parsed = QrCodeUtils.parseInvite(v)
+                                        if (parsed is ParsedSirajInvite.LanRoom) {
+                                            hostInput = parsed.host
+                                            codeInput = parsed.code
+                                        } else {
+                                            hostInput = v
+                                        }
+                                    },
+                                    label = { Text("عنوان IP أو رابط الدعوة") },
+                                    singleLine = true,
+                                    colors = sirajTextFieldColors(),
+                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                OutlinedTextField(
+                                    value = codeInput,
+                                    onValueChange = { codeInput = it.uppercase() },
+                                    label = { Text("رمز الغرفة (مثل SIRAJ-AB12)") },
+                                    singleLine = true,
+                                    colors = sirajTextFieldColors(),
+                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Button(
+                                    onClick = {
+                                        if (hostInput.isNotBlank() && codeInput.isNotBlank()) {
+                                            vm.lanEngine.joinRoom(hostInput, codeInput, senderName)
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(99.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.primaryInk),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text("انضم إلى الغرفة", style = MaterialTheme.typography.labelLarge)
+                                }
                             }
                         }
                     }
-                    Spacer(Modifier.height(90.dp))
+                    Spacer(Modifier.height(24.dp))
                 }
             } else {
                 Row(

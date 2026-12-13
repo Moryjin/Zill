@@ -122,8 +122,9 @@ fun SirajTopBar(
 }
 
 /**
- * Matte Stealth canvas backdrop. Draws a pure matte surface by default, and a restrained
- * radial atmosphere whisper only when an ambient orb color is explicitly set (e.g. Vault Mode).
+ * Obsidian Eclipse atmospheric canvas backdrop.
+ * Renders a velvet obsidian base with a restrained, physical top-down atmospheric depth wash
+ * (and stays pure 0-pixel black in AMOLED mode).
  */
 @Composable
 fun SirajLiquidBackdrop(modifier: Modifier = Modifier) {
@@ -133,16 +134,28 @@ fun SirajLiquidBackdrop(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(palette.background),
     ) {
-        if (palette.ambientOrbPrimary == Color.Transparent) return@Canvas
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(palette.ambientOrbPrimary, Color.Transparent),
-                center = Offset(size.width * 0.5f, size.height * 0.14f),
-                radius = size.minDimension * 0.85f,
-            ),
-            radius = size.minDimension * 0.85f,
-            center = Offset(size.width * 0.5f, size.height * 0.14f),
-        )
+        if (palette.ambientOrbPrimary != Color.Transparent) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(palette.ambientOrbPrimary, Color.Transparent),
+                    center = Offset(size.width * 0.5f, size.height * 0.04f),
+                    radius = size.minDimension * 0.95f,
+                ),
+                radius = size.minDimension * 0.95f,
+                center = Offset(size.width * 0.5f, size.height * 0.04f),
+            )
+        }
+        if (palette.ambientOrbSecondary != Color.Transparent) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(palette.ambientOrbSecondary, Color.Transparent),
+                    center = Offset(size.width * 0.88f, size.height * 0.22f),
+                    radius = size.minDimension * 0.65f,
+                ),
+                radius = size.minDimension * 0.65f,
+                center = Offset(size.width * 0.88f, size.height * 0.22f),
+            )
+        }
     }
 }
 
@@ -222,51 +235,68 @@ fun SirajStatusBanner(
 }
 
 /**
- * Geometric Zill (ظل) brand emblem: two overlapping matte monoliths casting a protective
- * eclipse shadow with a precision Spectral Teal signal accent.
+ * Iconic Obsidian Eclipse Zill (ظل) brand mark:
+ * Precision brushed-platinum lunar crescent casting an obsidian shadow with a Spectral Teal beacon glint.
  */
 @Composable
 fun SirajBrandEmblem(size: Dp = 64.dp) {
-    val palette = LocalSirajPalette.current
     val strings = LocalSirajStrings.current
-    val containerShape = RoundedCornerShape(size * 0.28f)
+    val rimBrush = remember {
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.04f)),
+        )
+    }
+    val bgBrush = remember {
+        Brush.linearGradient(
+            listOf(Color(0xFF141B27), Color(0xFF07090D)),
+        )
+    }
     Box(
         modifier = Modifier
             .size(size)
-            .clip(containerShape)
-            .background(Color(0xFF080A0E))
-            .border(1.dp, palette.border, containerShape)
+            .clip(CircleShape)
+            .background(bgBrush)
+            .border(1.dp, rimBrush, CircleShape)
             .semantics { contentDescription = strings.appName },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(size * 0.68f)) {
+        Canvas(modifier = Modifier.size(size * 0.72f)) {
             val w = this.size.width
             val h = this.size.height
-            // Back shadow monolith (subtle depth silhouette)
-            drawRoundRect(
-                color = Color(0xFF1B2433),
-                topLeft = Offset(w * 0.10f, h * 0.20f),
-                size = Size(w * 0.62f, h * 0.62f),
-                cornerRadius = CornerRadius(w * 0.18f, w * 0.18f),
-            )
-            // Front eclipse speech-shield monolith
-            drawRoundRect(
-                color = Color(0xFFF3F4F6),
-                topLeft = Offset(w * 0.28f, h * 0.12f),
-                size = Size(w * 0.62f, h * 0.62f),
-                cornerRadius = CornerRadius(w * 0.18f, w * 0.18f),
-            )
-            // Inner obsidian cutout forming a clean shadow crescent / eclipse
+            val cx = w * 0.5f
+            val cy = h * 0.5f
+            val r = w * 0.36f
+            // Subtle teal eclipse corona glow
             drawCircle(
-                color = Color(0xFF080A0E),
-                radius = w * 0.20f,
-                center = Offset(w * 0.54f, h * 0.43f),
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x3D2DD4BF), Color.Transparent),
+                    center = Offset(cx + r * 0.22f, cy - r * 0.18f),
+                    radius = r * 1.35f,
+                ),
+                radius = r * 1.35f,
+                center = Offset(cx + r * 0.22f, cy - r * 0.18f),
             )
-            // Spectral Teal E2EE / Offline signal beacon dot
+            // Luminous platinum outer sphere
+            drawCircle(
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFFF8FAFC), Color(0xFFCBD5E1)),
+                    start = Offset(cx - r, cy - r),
+                    end = Offset(cx + r, cy + r),
+                ),
+                radius = r,
+                center = Offset(cx, cy),
+            )
+            // Precision offset obsidian shadow disc creating the razor-sharp eclipse crescent
+            drawCircle(
+                color = Color(0xFF0A0E15),
+                radius = r * 0.86f,
+                center = Offset(cx + r * 0.34f, cy - r * 0.16f),
+            )
+            // Pinpoint Spectral Teal E2EE starlight beacon
             drawCircle(
                 color = Color(0xFF2DD4BF),
-                radius = w * 0.085f,
-                center = Offset(w * 0.72f, h * 0.76f),
+                radius = w * 0.075f,
+                center = Offset(cx + r * 0.52f, cy - r * 0.36f),
             )
         }
     }
@@ -283,17 +313,32 @@ fun AvatarBadge(
 ) {
     val palette = LocalSirajPalette.current
     val letter = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "ظ"
-    val shape = RoundedCornerShape(size * 0.34f)
+    val base = remember(colorHex) { Color(colorHex) }
+    val gradient = remember(colorHex) {
+        val lighter = Color(
+            red = (base.red + (1f - base.red) * 0.22f).coerceIn(0f, 1f),
+            green = (base.green + (1f - base.green) * 0.22f).coerceIn(0f, 1f),
+            blue = (base.blue + (1f - base.blue) * 0.22f).coerceIn(0f, 1f),
+            alpha = 1f,
+        )
+        val deeper = Color(
+            red = (base.red * 0.72f).coerceIn(0f, 1f),
+            green = (base.green * 0.72f).coerceIn(0f, 1f),
+            blue = (base.blue * 0.72f).coerceIn(0f, 1f),
+            alpha = 1f,
+        )
+        Brush.linearGradient(listOf(lighter, base, deeper))
+    }
     Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(shape)
-                .background(Color(colorHex))
+                .clip(CircleShape)
+                .background(gradient)
                 .border(
-                    width = if (ringColor != null) 1.5.dp else 1.dp,
-                    color = ringColor ?: Color.White.copy(alpha = 0.14f),
-                    shape = shape,
+                    width = if (ringColor != null) 1.5.dp else 0.75.dp,
+                    color = ringColor ?: Color.White.copy(alpha = 0.16f),
+                    shape = CircleShape,
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -309,7 +354,7 @@ fun AvatarBadge(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .size((size.value * 0.25f).coerceIn(10f, 14f).dp)
+                    .size((size.value * 0.27f).coerceIn(11f, 15f).dp)
                     .clip(CircleShape)
                     .background(palette.background)
                     .padding(2.dp)
@@ -346,7 +391,8 @@ fun StatusChip(
 }
 
 /**
- * Unified stealth settings row with minimum 48dp touch height, crisp icon badge, and optional trailing content.
+ * Unified sleek settings row (iOS / Telegram craft):
+ * Borderless soft-tinted circular icon badge, single-line crisp title, subtle chevron.
  */
 @Composable
 fun SirajSettingsRow(
@@ -358,33 +404,45 @@ fun SirajSettingsRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalSirajPalette.current
+    val resolvedTint = iconTint ?: palette.accent
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(13.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(palette.elevated)
-                .border(1.dp, palette.border, RoundedCornerShape(11.dp)),
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(resolvedTint.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint ?: palette.accent,
-                modifier = Modifier.size(19.dp),
+                tint = resolvedTint,
+                modifier = Modifier.size(18.dp),
             )
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = palette.text)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = palette.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.muted)
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         if (trailing != null) {
@@ -393,7 +451,7 @@ fun SirajSettingsRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = palette.muted,
+                tint = palette.muted.copy(alpha = 0.55f),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -419,6 +477,9 @@ fun SirajBottomSheetContainer(
     )
 }
 
+/**
+ * Open, borderless atmospheric empty state (no clunky grey card box).
+ */
 @Composable
 fun LanternEmptyCard(
     icon: ImageVector,
@@ -427,48 +488,67 @@ fun LanternEmptyCard(
     actions: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val palette = LocalSirajPalette.current
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier.size(96.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(palette.elevated)
-                    .border(1.dp, palette.border, RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(26.dp))
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = palette.text,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.muted,
-                textAlign = TextAlign.Center,
-            )
-            if (actions != null) {
-                Spacer(Modifier.height(18.dp))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
-                    content = actions,
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(palette.mint.copy(alpha = 0.20f), Color.Transparent),
+                    ),
+                    radius = size.minDimension * 0.5f,
+                )
+                drawCircle(
+                    color = palette.mint.copy(alpha = 0.14f),
+                    radius = size.minDimension * 0.44f,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                 )
             }
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(palette.surface)
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.03f)),
+                        ),
+                        CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = palette.mint, modifier = Modifier.size(26.dp))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = palette.text,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.muted,
+            textAlign = TextAlign.Center,
+        )
+        if (actions != null) {
+            Spacer(Modifier.height(22.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = actions,
+            )
         }
     }
 }
@@ -587,6 +667,10 @@ enum class SirajBottomTab(
     SETTINGS("settings", "الإعدادات", Icons.Rounded.Tune),
 }
 
+/**
+ * Slim, flagship translucent edge-to-edge bottom navigation dock (Telegram / iOS 2026 craft):
+ * Razor-thin top hairline, zero chunky grey boxes behind tabs, luminous micro top-indicator pill.
+ */
 @Composable
 fun SirajFloatingBottomBar(
     currentRoute: String?,
@@ -602,100 +686,107 @@ fun SirajFloatingBottomBar(
         SirajBottomTab.COMMUNITY -> strings.tabCommunity
         SirajBottomTab.SETTINGS -> strings.tabSettings
     }
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.background.copy(alpha = 0.96f))
-            .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .background(palette.background.copy(alpha = 0.94f))
+            .navigationBarsPadding(),
     ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.border),
-            shadowElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth(),
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(0.5.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            palette.border.copy(alpha = 0.9f),
+                            palette.border.copy(alpha = 0.9f),
+                            Color.Transparent,
+                        ),
+                    ),
+                ),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(5.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SirajBottomTab.entries.forEach { tab ->
-                    val selected = currentRoute == tab.route
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val pressed by interactionSource.collectIsPressedAsState()
-                    val bg by animateColorAsState(
-                        targetValue = if (selected) palette.elevated else Color.Transparent,
-                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
-                        label = "tabBg",
-                    )
-                    val fg by animateColorAsState(
-                        targetValue = if (selected) palette.primary else palette.muted,
-                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
-                        label = "tabFg",
-                    )
-                    val pressScale by animateFloatAsState(
-                        targetValue = if (pressed) 0.95f else 1f,
-                        animationSpec = SirajMotion.CrispSpring,
-                        label = "tabPressScale",
-                    )
+            SirajBottomTab.entries.forEach { tab ->
+                val selected = currentRoute == tab.route
+                val interactionSource = remember { MutableInteractionSource() }
+                val pressed by interactionSource.collectIsPressedAsState()
+                val fg by animateColorAsState(
+                    targetValue = if (selected) palette.mint else palette.muted.copy(alpha = 0.72f),
+                    animationSpec = tween(160, easing = SirajMotion.EaseOut),
+                    label = "tabFg",
+                )
+                val pressScale by animateFloatAsState(
+                    targetValue = if (pressed) 0.92f else 1f,
+                    animationSpec = SirajMotion.CrispSpring,
+                    label = "tabPressScale",
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .graphicsLayer {
+                            scaleX = pressScale
+                            scaleY = pressScale
+                        }
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                        ) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(tab)
+                        }
+                        .padding(vertical = 6.dp),
+                ) {
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .graphicsLayer {
-                                scaleX = pressScale
-                                scaleY = pressScale
-                            }
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(bg)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
+                            .width(20.dp)
+                            .height(2.5.dp)
+                            .clip(CircleShape)
+                            .background(if (selected) palette.mint else Color.Transparent),
+                    )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tabLabel(tab),
+                            tint = fg,
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp, vertical = 1.dp)
+                                .size(22.dp),
+                        )
+                        if (tab == SirajBottomTab.CHATS && unreadChatsCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(palette.mint)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
                             ) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelect(tab)
-                            }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = tabLabel(tab),
-                                    tint = fg,
-                                    modifier = Modifier
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                        .size(21.dp),
+                                Text(
+                                    text = if (unreadChatsCount > 99) "99+" else unreadChatsCount.toString(),
+                                    color = Color(0xFF04201C),
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
                                 )
-                                if (tab == SirajBottomTab.CHATS && unreadChatsCount > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .background(palette.mint)
-                                            .padding(horizontal = 5.dp, vertical = 1.dp),
-                                    ) {
-                                        Text(
-                                            text = if (unreadChatsCount > 99) "99+" else unreadChatsCount.toString(),
-                                            color = Color(0xFF04201C),
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    }
-                                }
                             }
-                            Text(
-                                text = tabLabel(tab),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = fg,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
+                    Text(
+                        text = tabLabel(tab),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = fg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

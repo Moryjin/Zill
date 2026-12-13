@@ -86,6 +86,7 @@ import com.app.sirajmessenger.ui.components.AvatarBadge
 import com.app.sirajmessenger.ui.components.LanternEmptyCard
 import com.app.sirajmessenger.ui.components.SirajBottomSheetContainer
 import com.app.sirajmessenger.ui.components.SirajChatComposer
+import com.app.sirajmessenger.ui.components.SirajChatWallpaperCanvas
 import com.app.sirajmessenger.ui.components.SirajDateDivider
 import com.app.sirajmessenger.ui.components.SirajIconTile
 import com.app.sirajmessenger.ui.components.SirajMessageBubble
@@ -425,12 +426,13 @@ fun ChatDetailScreen(
             )
         }
 
-        // Message Stream + Floating Scroll-to-Bottom Pill
+        // Message Stream + Procedural Obsidian Constellation Wallpaper + Floating Scroll-to-Bottom Pill
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
+            SirajChatWallpaperCanvas()
             if (displayedMessages.isEmpty()) {
                 Box(
                     modifier = Modifier

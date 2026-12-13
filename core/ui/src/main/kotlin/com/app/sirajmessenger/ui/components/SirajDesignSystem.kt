@@ -78,9 +78,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -284,6 +288,55 @@ fun SirajSectionHeader(
     }
 }
 
+/**
+ * Ultra-subtle procedural Obsidian Constellation chat wallpaper (zero image bloat, cached draw).
+ * Gives the conversation stream Telegram-grade atmospheric depth without competing with text.
+ */
+@Composable
+fun SirajChatWallpaperCanvas(modifier: Modifier = Modifier) {
+    val palette = LocalSirajPalette.current
+    val dotColor = if (palette.isDark) Color.White.copy(alpha = 0.032f) else Color(0xFF0F172A).copy(alpha = 0.04f)
+    val accentDot = palette.mint.copy(alpha = if (palette.isDark) 0.055f else 0.045f)
+    val ringColor = if (palette.isDark) Color.White.copy(alpha = 0.022f) else Color(0xFF0F172A).copy(alpha = 0.025f)
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val spacing = 34.dp.toPx()
+                val dotRadius = 1.25.dp.toPx()
+                val strokeWidth = 0.8.dp.toPx()
+                onDrawBehind {
+                    var row = 0
+                    var y = spacing * 0.5f
+                    while (y < size.height) {
+                        var col = 0
+                        var x = if (row % 2 == 0) spacing * 0.5f else spacing
+                        while (x < size.width) {
+                            val isAccent = (row * 7 + col * 13) % 19 == 0
+                            drawCircle(
+                                color = if (isAccent) accentDot else dotColor,
+                                radius = if (isAccent) dotRadius * 1.45f else dotRadius,
+                                center = Offset(x, y),
+                            )
+                            if ((row * 5 + col * 11) % 31 == 0) {
+                                drawCircle(
+                                    color = ringColor,
+                                    radius = spacing * 0.36f,
+                                    center = Offset(x, y),
+                                    style = Stroke(width = strokeWidth),
+                                )
+                            }
+                            x += spacing
+                            col++
+                        }
+                        y += spacing
+                        row++
+                    }
+                }
+            },
+    )
+}
+
 @Composable
 fun SirajDateDivider(label: String) {
     val palette = LocalSirajPalette.current
@@ -441,13 +494,45 @@ fun SirajMessageBubble(
         )
     }
 
-    val bubbleBg = if (message.fromMe) palette.myBubble else palette.theirBubble
     val bubbleFg = if (message.fromMe) palette.myBubbleText else palette.text
     val subFg = if (message.fromMe) palette.myBubbleText.copy(alpha = 0.68f) else palette.muted
-    val bubbleBorder = if (message.fromMe) {
-        if (palette.myBubbleBorder != Color.Transparent) BorderStroke(0.75.dp, palette.myBubbleBorder) else null
-    } else {
-        BorderStroke(0.75.dp, palette.border)
+    val bubbleBrush = remember(message.fromMe, palette.myBubble, palette.theirBubble, palette.isDark) {
+        if (message.fromMe) {
+            val base = palette.myBubble
+            val lighter = Color(
+                red = (base.red + (1f - base.red) * 0.12f).coerceIn(0f, 1f),
+                green = (base.green + (1f - base.green) * 0.14f).coerceIn(0f, 1f),
+                blue = (base.blue + (1f - base.blue) * 0.14f).coerceIn(0f, 1f),
+                alpha = 1f,
+            )
+            val deeper = Color(
+                red = (base.red * 0.82f).coerceIn(0f, 1f),
+                green = (base.green * 0.82f).coerceIn(0f, 1f),
+                blue = (base.blue * 0.86f).coerceIn(0f, 1f),
+                alpha = 1f,
+            )
+            Brush.linearGradient(listOf(lighter, base, deeper))
+        } else {
+            val base = palette.theirBubble
+            Brush.verticalGradient(listOf(base, base))
+        }
+    }
+    val specularBorder = remember(message.fromMe, palette.myBubbleBorder, palette.border, palette.isDark) {
+        if (message.fromMe) {
+            Brush.verticalGradient(
+                listOf(
+                    if (palette.isDark) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.12f),
+                    palette.myBubbleBorder.copy(alpha = 0.35f),
+                ),
+            )
+        } else {
+            Brush.verticalGradient(
+                listOf(
+                    if (palette.isDark) Color.White.copy(alpha = 0.11f) else palette.border,
+                    palette.border.copy(alpha = 0.5f),
+                ),
+            )
+        }
     }
 
     BoxWithConstraints(
@@ -517,13 +602,12 @@ fun SirajMessageBubble(
                 .offset { IntOffset(animatedOffset.roundToInt(), 0) },
             horizontalAlignment = if (message.fromMe) Alignment.End else Alignment.Start,
         ) {
-            Surface(
-                shape = bubbleShape,
-                color = bubbleBg,
-                border = bubbleBorder,
+            Box(
                 modifier = Modifier
                     .widthIn(min = 82.dp, max = maxBubbleWidth)
                     .clip(bubbleShape)
+                    .background(bubbleBrush)
+                    .border(0.75.dp, specularBorder, bubbleShape)
                     .combinedClickable(
                         onClick = {},
                         onLongClick = {
@@ -532,7 +616,7 @@ fun SirajMessageBubble(
                         },
                     ),
             ) {
-                Column(modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.5.dp)) {
                     message.replyTo?.let { quote ->
                         Row(
                             modifier = Modifier

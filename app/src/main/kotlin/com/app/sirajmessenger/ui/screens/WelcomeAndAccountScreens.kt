@@ -92,7 +92,6 @@ fun WelcomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
