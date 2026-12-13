@@ -143,7 +143,18 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             val loaded = storage.loadState()
-            _state.value = pruneExpiredMessages(loaded)
+            val migratedTheme = when (loaded.themeMode) {
+                AppThemeMode.LIQUID_GLASS_DARK -> AppThemeMode.DARK
+                AppThemeMode.LIQUID_GLASS_LIGHT -> AppThemeMode.LIGHT
+                else -> loaded.themeMode
+            }
+            val cleaned = pruneExpiredMessages(
+                if (migratedTheme != loaded.themeMode) loaded.copy(themeMode = migratedTheme) else loaded,
+            )
+            _state.value = cleaned
+            if (migratedTheme != loaded.themeMode) {
+                storage.saveState(cleaned)
+            }
             _hydrated.value = true
             runCatching { storage.getOrCreateE2eeIdentity() }
             if (_cloudSignedIn.value) {
@@ -272,7 +283,12 @@ class SirajViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setThemeMode(mode: AppThemeMode) {
-        updateAndPersist { it.copy(themeMode = mode) }
+        val normalized = when (mode) {
+            AppThemeMode.LIQUID_GLASS_DARK -> AppThemeMode.DARK
+            AppThemeMode.LIQUID_GLASS_LIGHT -> AppThemeMode.LIGHT
+            else -> mode
+        }
+        updateAndPersist { it.copy(themeMode = normalized) }
     }
 
     fun setAccentPreset(preset: SirajAccentPreset) {

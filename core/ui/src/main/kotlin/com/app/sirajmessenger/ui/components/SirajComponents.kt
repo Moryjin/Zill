@@ -9,15 +9,13 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Forum
@@ -60,15 +59,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +77,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.app.sirajmessenger.core.ui.R
 import com.app.sirajmessenger.data.qr.QrCodeUtils
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import com.app.sirajmessenger.ui.theme.LocalSirajStrings
@@ -90,6 +89,7 @@ fun SirajTopBar(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalSirajPalette.current
+    val strings = LocalSirajStrings.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -98,7 +98,11 @@ fun SirajTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         if (onBack != null) {
-            SirajIconTile(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", onClick = onBack)
+            SirajIconTile(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = strings.back,
+                onClick = onBack,
+            )
         } else {
             Spacer(modifier = Modifier.size(48.dp))
         }
@@ -117,6 +121,10 @@ fun SirajTopBar(
     }
 }
 
+/**
+ * Matte Stealth canvas backdrop. Draws a pure matte surface by default, and a restrained
+ * radial atmosphere whisper only when an ambient orb color is explicitly set (e.g. Vault Mode).
+ */
 @Composable
 fun SirajLiquidBackdrop(modifier: Modifier = Modifier) {
     val palette = LocalSirajPalette.current
@@ -125,24 +133,15 @@ fun SirajLiquidBackdrop(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(palette.background),
     ) {
-        if (!palette.isLiquidGlass) return@Canvas
+        if (palette.ambientOrbPrimary == Color.Transparent) return@Canvas
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(palette.ambientOrbPrimary, Color.Transparent),
-                center = Offset(size.width * 0.16f, size.height * 0.10f),
-                radius = size.minDimension * 0.72f,
+                center = Offset(size.width * 0.5f, size.height * 0.14f),
+                radius = size.minDimension * 0.85f,
             ),
-            radius = size.minDimension * 0.72f,
-            center = Offset(size.width * 0.16f, size.height * 0.10f),
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(palette.ambientOrbSecondary, Color.Transparent),
-                center = Offset(size.width * 0.86f, size.height * 0.76f),
-                radius = size.minDimension * 0.78f,
-            ),
-            radius = size.minDimension * 0.78f,
-            center = Offset(size.width * 0.86f, size.height * 0.76f),
+            radius = size.minDimension * 0.85f,
+            center = Offset(size.width * 0.5f, size.height * 0.14f),
         )
     }
 }
@@ -159,18 +158,10 @@ fun SirajIconTile(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
+        targetValue = if (pressed) 0.93f else 1f,
+        animationSpec = SirajMotion.CrispSpring,
         label = "iconTileScale",
     )
-    val rim = if (palette.isLiquidGlass) {
-        BorderStroke(1.dp, Brush.verticalGradient(listOf(palette.glassRimTop, palette.glassRimBottom)))
-    } else {
-        BorderStroke(1.dp, palette.border)
-    }
     Surface(
         onClick = {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -179,7 +170,7 @@ fun SirajIconTile(
         interactionSource = interactionSource,
         shape = RoundedCornerShape(14.dp),
         color = palette.surface,
-        border = rim,
+        border = BorderStroke(1.dp, palette.border),
         modifier = Modifier
             .size(48.dp)
             .graphicsLayer {
@@ -230,25 +221,61 @@ fun SirajStatusBanner(
     }
 }
 
+/**
+ * Geometric Zill (ظل) brand emblem: two overlapping matte monoliths casting a protective
+ * eclipse shadow with a precision Spectral Teal signal accent.
+ */
 @Composable
-fun LanternBrandEmblem(size: Dp = 64.dp) {
+fun SirajBrandEmblem(size: Dp = 64.dp) {
     val palette = LocalSirajPalette.current
+    val strings = LocalSirajStrings.current
+    val containerShape = RoundedCornerShape(size * 0.28f)
     Box(
         modifier = Modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.28f))
-            .background(palette.primarySoft)
-            .border(1.5.dp, palette.primary.copy(alpha = 0.45f), RoundedCornerShape(size * 0.28f)),
+            .clip(containerShape)
+            .background(Color(0xFF080A0E))
+            .border(1.dp, palette.border, containerShape)
+            .semantics { contentDescription = strings.appName },
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.siraj_brand_icon),
-            contentDescription = "شعار سراج",
-            modifier = Modifier
-                .size(size - 6.dp)
-                .clip(RoundedCornerShape(size * 0.22f)),
-        )
+        Canvas(modifier = Modifier.size(size * 0.68f)) {
+            val w = this.size.width
+            val h = this.size.height
+            // Back shadow monolith (subtle depth silhouette)
+            drawRoundRect(
+                color = Color(0xFF1B2433),
+                topLeft = Offset(w * 0.10f, h * 0.20f),
+                size = Size(w * 0.62f, h * 0.62f),
+                cornerRadius = CornerRadius(w * 0.18f, w * 0.18f),
+            )
+            // Front eclipse speech-shield monolith
+            drawRoundRect(
+                color = Color(0xFFF3F4F6),
+                topLeft = Offset(w * 0.28f, h * 0.12f),
+                size = Size(w * 0.62f, h * 0.62f),
+                cornerRadius = CornerRadius(w * 0.18f, w * 0.18f),
+            )
+            // Inner obsidian cutout forming a clean shadow crescent / eclipse
+            drawCircle(
+                color = Color(0xFF080A0E),
+                radius = w * 0.20f,
+                center = Offset(w * 0.54f, h * 0.43f),
+            )
+            // Spectral Teal E2EE / Offline signal beacon dot
+            drawCircle(
+                color = Color(0xFF2DD4BF),
+                radius = w * 0.085f,
+                center = Offset(w * 0.72f, h * 0.76f),
+            )
+        }
     }
+}
+
+@Deprecated("Use SirajBrandEmblem", ReplaceWith("SirajBrandEmblem(size)"))
+@Composable
+fun LanternBrandEmblem(size: Dp = 64.dp) {
+    SirajBrandEmblem(size = size)
 }
 
 @Composable
@@ -256,23 +283,46 @@ fun AvatarBadge(
     name: String,
     colorHex: Long,
     size: Dp = 48.dp,
+    ringColor: Color? = null,
+    showStatusDot: Boolean = false,
+    statusDotColor: Color? = null,
 ) {
-    val letter = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "س"
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.35f))
-            .background(Color(colorHex))
-            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(size * 0.35f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = letter,
-            color = Color.White,
-            fontFamily = ReadexProFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.38f).sp,
-        )
+    val palette = LocalSirajPalette.current
+    val letter = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "ظ"
+    val shape = RoundedCornerShape(size * 0.34f)
+    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(Color(colorHex))
+                .border(
+                    width = if (ringColor != null) 1.5.dp else 1.dp,
+                    color = ringColor ?: Color.White.copy(alpha = 0.14f),
+                    shape = shape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = letter,
+                color = Color.White,
+                fontFamily = ReadexProFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.38f).sp,
+            )
+        }
+        if (showStatusDot) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size((size.value * 0.25f).coerceIn(10f, 14f).dp)
+                    .clip(CircleShape)
+                    .background(palette.background)
+                    .padding(2.dp)
+                    .clip(CircleShape)
+                    .background(statusDotColor ?: palette.mint),
+            )
+        }
     }
 }
 
@@ -288,14 +338,91 @@ fun StatusChip(
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(bg)
-            .padding(horizontal = 11.dp, vertical = 4.dp),
+            .border(1.dp, fg.copy(alpha = 0.18f), RoundedCornerShape(99.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/**
+ * Unified stealth settings row with minimum 48dp touch height, crisp icon badge, and optional trailing content.
+ */
+@Composable
+fun SirajSettingsRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+    iconTint: Color? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val palette = LocalSirajPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(palette.elevated)
+                .border(1.dp, palette.border, RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint ?: palette.accent,
+                modifier = Modifier.size(19.dp),
+            )
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = palette.text)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.muted)
+            }
+        }
+        if (trailing != null) {
+            trailing()
+        } else {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = palette.muted,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Unified bottom-sheet body container enforcing matte spacing and navigation-bar insets.
+ */
+@Composable
+fun SirajBottomSheetContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 18.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
 }
 
 @Composable
@@ -307,7 +434,7 @@ fun LanternEmptyCard(
 ) {
     val palette = LocalSirajPalette.current
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = palette.surface,
         border = BorderStroke(1.dp, palette.border),
         modifier = Modifier.fillMaxWidth(),
@@ -318,12 +445,13 @@ fun LanternEmptyCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(palette.primarySoft),
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(palette.elevated)
+                    .border(1.dp, palette.border, RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = null, tint = palette.primary, modifier = Modifier.size(28.dp))
+                Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(26.dp))
             }
             Spacer(Modifier.height(14.dp))
             Text(
@@ -365,7 +493,7 @@ fun SirajQrShareCard(
     var copied by remember { mutableStateOf(false) }
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = palette.surface,
         border = BorderStroke(1.dp, palette.border),
         modifier = Modifier.fillMaxWidth(),
@@ -376,7 +504,7 @@ fun SirajQrShareCard(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.White)
                     .padding(12.dp),
             ) {
@@ -389,7 +517,7 @@ fun SirajQrShareCard(
                         for (x in row.indices) {
                             if (row[x]) {
                                 drawRect(
-                                    color = Color(0xFF0C1020),
+                                    color = Color(0xFF080A0E),
                                     topLeft = Offset(x * cell, y * cell),
                                     size = Size(cell + 0.5f, cell + 0.5f),
                                 )
@@ -410,17 +538,17 @@ fun SirajQrShareCard(
                 OutlinedButton(
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("Siraj Invite", value))
+                        cm.setPrimaryClip(ClipData.newPlainText("Zill Invite", value))
                         copied = true
                     },
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, palette.border),
+                    border = BorderStroke(1.dp, palette.inputBorder),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
                         imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
                         contentDescription = null,
-                        tint = if (copied) palette.mint else palette.primary,
+                        tint = if (copied) palette.mint else palette.text,
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(6.dp))
@@ -436,7 +564,7 @@ fun SirajQrShareCard(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, shareMessage)
                         }
-                        context.startActivity(Intent.createChooser(intent, "مشاركة عبر سراج"))
+                        context.startActivity(Intent.createChooser(intent, "مشاركة عبر ظل"))
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -480,29 +608,24 @@ fun SirajFloatingBottomBar(
         SirajBottomTab.COMMUNITY -> strings.tabCommunity
         SirajBottomTab.SETTINGS -> strings.tabSettings
     }
-    val barRim = if (palette.isLiquidGlass) {
-        BorderStroke(1.1.dp, Brush.verticalGradient(listOf(palette.glassRimTop, palette.glassRimBottom)))
-    } else {
-        BorderStroke(1.dp, palette.border)
-    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (palette.isLiquidGlass) Color.Transparent else palette.background)
+            .background(palette.background.copy(alpha = 0.96f))
             .navigationBarsPadding()
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(24.dp),
             color = palette.surface,
-            border = barRim,
-            shadowElevation = if (palette.isLiquidGlass) 10.dp else 6.dp,
+            border = BorderStroke(1.dp, palette.border),
+            shadowElevation = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(6.dp),
+                    .padding(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -511,30 +634,19 @@ fun SirajFloatingBottomBar(
                     val interactionSource = remember { MutableInteractionSource() }
                     val pressed by interactionSource.collectIsPressedAsState()
                     val bg by animateColorAsState(
-                        targetValue = if (selected) palette.primarySoft else Color.Transparent,
-                        animationSpec = tween(180, easing = SirajMotion.EaseOut),
+                        targetValue = if (selected) palette.elevated else Color.Transparent,
+                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
                         label = "tabBg",
                     )
                     val fg by animateColorAsState(
                         targetValue = if (selected) palette.primary else palette.muted,
-                        animationSpec = tween(180, easing = SirajMotion.EaseOut),
+                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
                         label = "tabFg",
                     )
                     val pressScale by animateFloatAsState(
-                        targetValue = if (pressed) 0.94f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
+                        targetValue = if (pressed) 0.95f else 1f,
+                        animationSpec = SirajMotion.CrispSpring,
                         label = "tabPressScale",
-                    )
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (selected) 1.07f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                        label = "tabIconScale",
                     )
                     Box(
                         modifier = Modifier
@@ -562,23 +674,19 @@ fun SirajFloatingBottomBar(
                                     contentDescription = tabLabel(tab),
                                     tint = fg,
                                     modifier = Modifier
-                                        .graphicsLayer {
-                                            scaleX = iconScale
-                                            scaleY = iconScale
-                                        }
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
-                                        .size(22.dp),
+                                        .size(21.dp),
                                 )
                                 if (tab == SirajBottomTab.CHATS && unreadChatsCount > 0) {
                                     Box(
                                         modifier = Modifier
                                             .clip(CircleShape)
-                                            .background(palette.primary)
+                                            .background(palette.mint)
                                             .padding(horizontal = 5.dp, vertical = 1.dp),
                                     ) {
                                         Text(
                                             text = if (unreadChatsCount > 99) "99+" else unreadChatsCount.toString(),
-                                            color = palette.primaryInk,
+                                            color = Color(0xFF04201C),
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -615,11 +723,6 @@ fun SirajTabletNavigationRail(
         SirajBottomTab.COMMUNITY -> strings.tabCommunity
         SirajBottomTab.SETTINGS -> strings.tabSettings
     }
-    val railRim = if (palette.isLiquidGlass) {
-        BorderStroke(1.1.dp, Brush.verticalGradient(listOf(palette.glassRimTop, palette.glassRimBottom)))
-    } else {
-        BorderStroke(1.dp, palette.border)
-    }
     Box(
         modifier = Modifier
             .fillMaxHeight()
@@ -628,10 +731,10 @@ fun SirajTabletNavigationRail(
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(24.dp),
             color = palette.surface,
-            border = railRim,
-            shadowElevation = if (palette.isLiquidGlass) 10.dp else 4.dp,
+            border = BorderStroke(1.dp, palette.border),
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .width(86.dp)
                 .fillMaxHeight(),
@@ -643,28 +746,25 @@ fun SirajTabletNavigationRail(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                LanternBrandEmblem(size = 46.dp)
+                SirajBrandEmblem(size = 44.dp)
                 Spacer(Modifier.height(6.dp))
                 SirajBottomTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
                     val interactionSource = remember { MutableInteractionSource() }
                     val pressed by interactionSource.collectIsPressedAsState()
                     val bg by animateColorAsState(
-                        targetValue = if (selected) palette.primarySoft else Color.Transparent,
-                        animationSpec = tween(180, easing = SirajMotion.EaseOut),
+                        targetValue = if (selected) palette.elevated else Color.Transparent,
+                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
                         label = "railBg",
                     )
                     val fg by animateColorAsState(
                         targetValue = if (selected) palette.primary else palette.muted,
-                        animationSpec = tween(180, easing = SirajMotion.EaseOut),
+                        animationSpec = tween(160, easing = SirajMotion.EaseOut),
                         label = "railFg",
                     )
                     val scale by animateFloatAsState(
-                        targetValue = if (pressed) 0.93f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
+                        targetValue = if (pressed) 0.94f else 1f,
+                        animationSpec = SirajMotion.CrispSpring,
                         label = "railScale",
                     )
                     Column(
@@ -675,7 +775,7 @@ fun SirajTabletNavigationRail(
                                 scaleX = scale
                                 scaleY = scale
                             }
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(bg)
                             .clickable(
                                 interactionSource = interactionSource,
@@ -693,18 +793,18 @@ fun SirajTabletNavigationRail(
                                 tint = fg,
                                 modifier = Modifier
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    .size(22.dp),
+                                    .size(21.dp),
                             )
                             if (tab == SirajBottomTab.CHATS && unreadChatsCount > 0) {
                                 Box(
                                     modifier = Modifier
                                         .clip(CircleShape)
-                                        .background(palette.primary)
+                                        .background(palette.mint)
                                         .padding(horizontal = 4.dp, vertical = 1.dp),
                                 ) {
                                     Text(
                                         text = if (unreadChatsCount > 99) "99+" else unreadChatsCount.toString(),
-                                        color = palette.primaryInk,
+                                        color = Color(0xFF04201C),
                                         fontSize = 8.5.sp,
                                         fontWeight = FontWeight.Bold,
                                     )

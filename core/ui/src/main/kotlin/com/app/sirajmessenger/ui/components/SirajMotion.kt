@@ -48,32 +48,35 @@ import kotlin.math.sin
 
 object SirajMotion {
     /** Fast, crisp deceleration curve for high-frequency interactions (tabs, sheets, chips). */
-    val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+    val EaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
     /** Spatial navigation curve for forward/back screen glides. */
     val NavCurve = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 
-    const val TAB_ENTER_MS = 160
-    const val TAB_EXIT_MS = 120
-    const val PUSH_ENTER_MS = 280
-    const val PUSH_EXIT_MS = 240
+    /** Critically damped, non-bouncy spring for direct manipulation & tactile press states. */
+    val CrispSpring = spring<Float>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = 460f,
+    )
+
+    const val TAB_ENTER_MS = 150
+    const val TAB_EXIT_MS = 110
+    const val PUSH_ENTER_MS = 220
+    const val PUSH_EXIT_MS = 190
 }
 
 /**
  * Tactile spring press scale (GPU-only transform, critically damped, zero layout reflow).
  */
 fun Modifier.sirajPressScale(
-    pressedScale: Float = 0.96f,
+    pressedScale: Float = 0.965f,
     onClick: (() -> Unit)? = null,
 ): Modifier = composed {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
+        animationSpec = SirajMotion.CrispSpring,
         label = "sirajPressScale",
     )
     this
@@ -95,8 +98,8 @@ fun Modifier.sirajPressScale(
 }
 
 /**
- * Telegram-Inspired 60fps Shimmering Particle Spoiler Veil:
- * Masks ||spoiler|| text with drifting luminous starlight dust; tapping bursts it open with haptic feedback.
+ * Shimmering Particle Spoiler Veil:
+ * Masks ||spoiler|| text with drifting dust; tapping reveals it cleanly with tactile feedback.
  */
 @Composable
 fun SpoilerParticleVeil(
@@ -109,14 +112,14 @@ fun SpoilerParticleVeil(
     var revealed by remember(secretText) { mutableStateOf(false) }
     val veilAlpha by animateFloatAsState(
         targetValue = if (revealed) 0f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 420f),
+        animationSpec = SirajMotion.CrispSpring,
         label = "spoilerVeilAlpha",
     )
     val infinite = rememberInfiniteTransition(label = "spoilerDust")
     val phase by infinite.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
         label = "spoilerPhase",
     )
 
@@ -142,18 +145,21 @@ fun SpoilerParticleVeil(
                     .matchParentSize()
                     .alpha(veilAlpha),
             ) {
-                drawRect(color = particleColor.copy(alpha = 0.16f))
-                val count = 34
+                drawRect(color = particleColor.copy(alpha = 0.14f))
+                val count = 30
                 for (i in 0 until count) {
                     val fx = ((i * 37 % 100) / 100f) * size.width
                     val fy = ((i * 53 % 100) / 100f) * size.height
-                    val dx = cos(phase + i * 0.7f) * 4.5f
-                    val dy = sin(phase * 1.3f + i * 1.1f) * 3.5f
+                    val dx = cos(phase + i * 0.7f) * 4f
+                    val dy = sin(phase * 1.3f + i * 1.1f) * 3f
                     val twinkle = 0.35f + 0.65f * ((sin(phase * 2f + i) + 1f) / 2f)
                     drawCircle(
                         color = particleColor.copy(alpha = twinkle),
-                        radius = (1.6f + (i % 3) * 0.85f),
-                        center = Offset((fx + dx).coerceIn(2f, size.width - 2f), (fy + dy).coerceIn(2f, size.height - 2f)),
+                        radius = (1.5f + (i % 3) * 0.8f),
+                        center = Offset(
+                            (fx + dx).coerceIn(2f, (size.width - 2f).coerceAtLeast(2f)),
+                            (fy + dy).coerceIn(2f, (size.height - 2f).coerceAtLeast(2f)),
+                        ),
                     )
                 }
             }
@@ -162,8 +168,8 @@ fun SpoilerParticleVeil(
 }
 
 /**
- * 60fps Tactical LAN Discovery Sonar Radar:
- * Sweeps concentric emerald/amber rings and plots live nearby Wi-Fi LAN peers.
+ * Spectral Teal LAN & Nearby Discovery Sonar Radar:
+ * Sweeps concentric matte rings and plots live nearby Wi-Fi LAN / Bluetooth peers.
  */
 @Composable
 fun LiveLanSonarRadarCanvas(
@@ -175,40 +181,54 @@ fun LiveLanSonarRadarCanvas(
     val sweepDeg by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(3400, easing = LinearEasing), RepeatMode.Restart),
         label = "radarSweep",
     )
     val pulse by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing), RepeatMode.Restart),
         label = "radarPulse",
     )
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(142.dp),
+            .height(148.dp),
     ) {
         val cx = size.width / 2f
         val cy = size.height / 2f
         val maxR = (size.minDimension / 2f) - 10.dp.toPx()
 
+        // Crosshair axes (subtle stealth grid)
+        drawLine(
+            color = palette.mint.copy(alpha = 0.10f),
+            start = Offset(cx - maxR, cy),
+            end = Offset(cx + maxR, cy),
+            strokeWidth = 1.dp.toPx(),
+        )
+        drawLine(
+            color = palette.mint.copy(alpha = 0.10f),
+            start = Offset(cx, cy - maxR),
+            end = Offset(cx, cy + maxR),
+            strokeWidth = 1.dp.toPx(),
+        )
+
         // Concentric radar rings
-        listOf(0.35f, 0.68f, 1f).forEach { ratio ->
+        listOf(0.34f, 0.67f, 1f).forEach { ratio ->
             drawCircle(
                 color = palette.mint.copy(alpha = 0.22f),
                 radius = maxR * ratio,
                 center = Offset(cx, cy),
-                style = Stroke(width = 1.4.dp.toPx()),
+                style = Stroke(width = 1.2.dp.toPx()),
             )
         }
         // Expanding ping wave
         drawCircle(
-            color = palette.mint.copy(alpha = (1f - pulse) * 0.38f),
+            color = palette.mint.copy(alpha = (1f - pulse) * 0.42f),
             radius = maxR * pulse,
             center = Offset(cx, cy),
-            style = Stroke(width = 2.dp.toPx()),
+            style = Stroke(width = 1.8.dp.toPx()),
         )
         // Rotating sonar sweep line
         val rad = sweepDeg * PI / 180.0
@@ -216,18 +236,18 @@ fun LiveLanSonarRadarCanvas(
         val ey = cy + (sin(rad) * maxR).toFloat()
         drawLine(
             brush = Brush.linearGradient(
-                colors = listOf(palette.mint.copy(alpha = 0.1f), palette.mint),
+                colors = listOf(palette.mint.copy(alpha = 0.08f), palette.mint),
                 start = Offset(cx, cy),
                 end = Offset(ex, ey),
             ),
             start = Offset(cx, cy),
             end = Offset(ex, ey),
-            strokeWidth = 2.5.dp.toPx(),
+            strokeWidth = 2.dp.toPx(),
             cap = StrokeCap.Round,
         )
         // Center local node
-        drawCircle(color = palette.primary, radius = 6.dp.toPx(), center = Offset(cx, cy))
-        drawCircle(color = palette.primary.copy(alpha = 0.3f), radius = 12.dp.toPx(), center = Offset(cx, cy))
+        drawCircle(color = palette.mint.copy(alpha = 0.24f), radius = 12.dp.toPx(), center = Offset(cx, cy))
+        drawCircle(color = palette.primary, radius = 5.5.dp.toPx(), center = Offset(cx, cy))
 
         // Discovered peer blips plotted radially
         val shown = peerCount.coerceIn(0, 8)
@@ -236,14 +256,14 @@ fun LiveLanSonarRadarCanvas(
             val dist = maxR * (0.48f + (i % 3) * 0.16f)
             val px = cx + (cos(angle) * dist).toFloat()
             val py = cy + (sin(angle) * dist).toFloat()
-            drawCircle(color = palette.mint.copy(alpha = 0.32f), radius = 11.dp.toPx(), center = Offset(px, py))
-            drawCircle(color = palette.mint, radius = 5.dp.toPx(), center = Offset(px, py))
+            drawCircle(color = palette.mint.copy(alpha = 0.28f), radius = 11.dp.toPx(), center = Offset(px, py))
+            drawCircle(color = palette.mint, radius = 4.5.dp.toPx(), center = Offset(px, py))
         }
     }
 }
 
 /**
- * Calm Breathing Voice Halo for Audio/Video Calls (60fps GPU Canvas).
+ * Calm Breathing Voice Halo for Audio/Video Calls.
  */
 @Composable
 fun CallVoiceHaloCanvas(
@@ -256,23 +276,23 @@ fun CallVoiceHaloCanvas(
     val wave by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
         label = "callWave",
     )
 
-    Box(modifier = modifier.size(164.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.size(168.dp), contentAlignment = Alignment.Center) {
         if (active) {
-            Canvas(modifier = Modifier.size(164.dp)) {
+            Canvas(modifier = Modifier.size(168.dp)) {
                 val cx = size.width / 2f
                 val cy = size.height / 2f
                 val baseR = 54.dp.toPx()
-                val spread = 26.dp.toPx()
+                val spread = 28.dp.toPx()
                 listOf(wave, (wave + 0.5f) % 1f).forEach { w ->
                     drawCircle(
-                        color = palette.primary.copy(alpha = (1f - w) * 0.36f),
+                        color = palette.mint.copy(alpha = (1f - w) * 0.34f),
                         radius = baseR + spread * w,
                         center = Offset(cx, cy),
-                        style = Stroke(width = 2.2.dp.toPx()),
+                        style = Stroke(width = 1.8.dp.toPx()),
                     )
                 }
             }

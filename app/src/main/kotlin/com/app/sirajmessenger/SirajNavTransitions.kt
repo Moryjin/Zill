@@ -26,21 +26,21 @@ internal object SirajNavTransitions {
         if (from in tabRoutes && to in tabRoutes) {
             return fadeIn(tween(SirajMotion.TAB_ENTER_MS, easing = SirajMotion.EaseOut)) +
                 scaleIn(
-                    initialScale = 0.985f,
+                    initialScale = 0.99f,
                     animationSpec = tween(SirajMotion.TAB_ENTER_MS, easing = SirajMotion.EaseOut),
                 )
         }
         if (to in modalRoutes) {
             return slideInVertically(
                 animationSpec = tween(SirajMotion.PUSH_ENTER_MS, easing = SirajMotion.NavCurve),
-                initialOffsetY = { (it * 0.08f).toInt() },
-            ) + fadeIn(tween(200, easing = SirajMotion.EaseOut))
+                initialOffsetY = { (it * 0.06f).toInt() },
+            ) + fadeIn(tween(180, easing = SirajMotion.EaseOut))
         }
         val sign = if (isRtl) -1 else 1
         return slideInHorizontally(
             animationSpec = tween(SirajMotion.PUSH_ENTER_MS, easing = SirajMotion.NavCurve),
-            initialOffsetX = { (it * 0.24f * sign).toInt() },
-        ) + fadeIn(tween(200, easing = SirajMotion.EaseOut))
+            initialOffsetX = { (it * 0.22f * sign).toInt() },
+        ) + fadeIn(tween(170, easing = SirajMotion.EaseOut))
     }
 
     fun AnimatedContentTransitionScope<NavBackStackEntry>.exitTransition(
@@ -55,18 +55,15 @@ internal object SirajNavTransitions {
         }
         if (to in modalRoutes) {
             return scaleOut(
-                targetScale = 0.97f,
+                targetScale = 0.98f,
                 animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-            ) + fadeOut(tween(180, easing = SirajMotion.EaseOut))
+            ) + fadeOut(tween(150, easing = SirajMotion.EaseOut))
         }
         val sign = if (isRtl) 1 else -1
         return slideOutHorizontally(
             animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-            targetOffsetX = { (it * 0.12f * sign).toInt() },
-        ) + scaleOut(
-            targetScale = 0.97f,
-            animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-        ) + fadeOut(tween(180, easing = SirajMotion.EaseOut))
+            targetOffsetX = { (it * 0.10f * sign).toInt() },
+        ) + fadeOut(tween(150, easing = SirajMotion.EaseOut))
     }
 
     fun AnimatedContentTransitionScope<NavBackStackEntry>.popEnterTransition(
@@ -81,18 +78,15 @@ internal object SirajNavTransitions {
         }
         if (from in modalRoutes) {
             return scaleIn(
-                initialScale = 0.97f,
+                initialScale = 0.98f,
                 animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-            ) + fadeIn(tween(180, easing = SirajMotion.EaseOut))
+            ) + fadeIn(tween(150, easing = SirajMotion.EaseOut))
         }
         val sign = if (isRtl) 1 else -1
         return slideInHorizontally(
             animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-            initialOffsetX = { (it * 0.12f * sign).toInt() },
-        ) + scaleIn(
-            initialScale = 0.97f,
-            animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-        ) + fadeIn(tween(200, easing = SirajMotion.EaseOut))
+            initialOffsetX = { (it * 0.10f * sign).toInt() },
+        ) + fadeIn(tween(160, easing = SirajMotion.EaseOut))
     }
 
     fun AnimatedContentTransitionScope<NavBackStackEntry>.popExitTransition(
@@ -108,13 +102,13 @@ internal object SirajNavTransitions {
         if (from in modalRoutes) {
             return slideOutVertically(
                 animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-                targetOffsetY = { (it * 0.08f).toInt() },
-            ) + fadeOut(tween(170, easing = SirajMotion.EaseOut))
+                targetOffsetY = { (it * 0.06f).toInt() },
+            ) + fadeOut(tween(150, easing = SirajMotion.EaseOut))
         }
         val sign = if (isRtl) -1 else 1
         return slideOutHorizontally(
             animationSpec = tween(SirajMotion.PUSH_EXIT_MS, easing = SirajMotion.NavCurve),
-            targetOffsetX = { (it * 0.26f * sign).toInt() },
-        ) + fadeOut(tween(170, easing = SirajMotion.EaseOut))
+            targetOffsetX = { (it * 0.22f * sign).toInt() },
+        ) + fadeOut(tween(150, easing = SirajMotion.EaseOut))
     }
 }
