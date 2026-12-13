@@ -272,12 +272,6 @@ fun SirajBrandEmblem(size: Dp = 64.dp) {
     }
 }
 
-@Deprecated("Use SirajBrandEmblem", ReplaceWith("SirajBrandEmblem(size)"))
-@Composable
-fun LanternBrandEmblem(size: Dp = 64.dp) {
-    SirajBrandEmblem(size = size)
-}
-
 @Composable
 fun AvatarBadge(
     name: String,

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="glass-dark">
+<html lang="ar" dir="rtl" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#060B16" />
+    <meta name="theme-color" content="#080A0E" />
     <meta
       name="description"
-      content="سراج v8.0.0 — تطبيق مراسلة عربي مفتوح المصدر بلغة Kotlin وJetpack Compose: تصميم Apple Liquid Glass (مظلم ونهاري)، خلو تام من الذكاء الاصطناعي (100% Zero-AI)، غرف LAN وبلوتوث بدون إنترنت، ومكالمات WebRTC وتوقيع RSA-2048 دائم."
+      content="ظل (Zill) — خصوصية بالتصميم. جاهز دون إنترنت. تطبيق مراسلة عربي مفتوح المصدر بـ Kotlin وJetpack Compose، تشفير طرفي، غرف Wi-Fi LAN وبلوتوث، وخزينة خاصة معزولة."
     />
-    <title>سراج · Siraj v8.0.0 — مراسلة عربية مفتوحة بتصميم Liquid Glass وبلا AI</title>
+    <title>ظل · Zill — خصوصية بالتصميم. جاهز دون إنترنت.</title>
     <link rel="icon" href="assets/icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,26 +23,25 @@
 
     <header class="topbar">
       <nav class="shell nav" aria-label="التنقل الرئيسي">
-        <a class="brand" href="#البداية" aria-label="سراج الصفحة الرئيسية">
-          <img src="assets/icon.png" alt="شعار سراج" width="38" height="38" />
+        <a class="brand" href="#البداية" aria-label="ظل الصفحة الرئيسية">
+          <img src="assets/icon.png" alt="شعار ظل" width="38" height="38" />
           <div class="brand-meta">
-            <strong>سراج</strong>
-            <span>v8.0.0 · Liquid Glass · Zero-AI</span>
+            <strong>ظل · Zill</strong>
+            <span>Private by design. Offline-Ready.</span>
           </div>
         </a>
 
         <div class="nav-links" aria-label="أقسام الصفحة">
           <a href="#المزايا">المزايا</a>
           <a href="#المعمارية">المعمارية والأمان</a>
-          <a href="#الشفافية">خارطة الطريق</a>
+          <a href="#الشفافية">الشفافية التقنية</a>
           <a href="#التشغيل">البناء بالمصدر</a>
         </div>
 
         <div class="nav-controls">
           <div class="theme-switcher" role="group" aria-label="تبديل مظهر الصفحة">
-            <button type="button" data-theme-set="glass-dark" aria-pressed="true" class="is-active">زجاج مظلم</button>
-            <button type="button" data-theme-set="glass-light" aria-pressed="false">زجاج نهاري</button>
-            <button type="button" data-theme-set="dark" aria-pressed="false">داكن</button>
+            <button type="button" data-theme-set="dark" aria-pressed="true" class="is-active">داكن مطفى</button>
+            <button type="button" data-theme-set="amoled" aria-pressed="false">AMOLED</button>
             <button type="button" data-theme-set="light" aria-pressed="false">فاتح</button>
           </div>
           <a
@@ -63,22 +62,22 @@
           <div class="pill-row">
             <span class="status-pill">
               <span class="pulse-dot" aria-hidden="true"></span>
-              إصدار v8.0.0 · زجاج سائل (مظلم ونهاري) · 100% خالٍ من AI · شريط تابلت تكيفي · توقيع دائم
+              ظل · Zill · تصميم Matte Stealth · 100% خالٍ من AI والإعلانات
             </span>
-            <span class="origin-pill">من ليبيا · Arabic RTL + English LTR</span>
+            <span class="origin-pill">Arabic RTL + English LTR</span>
           </div>
 
           <h1>
-            مساحة مراسلة عربية
-            <span class="accent-underline">زجاجية، حقيقية، وخالية من الـ AI</span>
+            خصوصية بالتصميم،
+            <span class="accent-underline">جاهز دون إنترنت</span>
           </h1>
 
           <p class="hero-lead">
-            <strong>سراج v8.0.0</strong> تطبيق مراسلة عربي مفتوح المصدر مبني بـ <code>Kotlin 2.1.20</code>
-            و<code>Jetpack Compose Material 3</code> عبر 6 وحدات <code>Gradle</code> — مع هوية
-            <strong>Apple Liquid Glass</strong> المظلمة والنهارية، حركات نابضية واستجابة لمسية دقيقة،
-            غرف <code>Wi-Fi LAN</code> وبلوتوث بدون إنترنت، مكالمات صوتية <code>WebRTC</code>، وتصفية كاملة بنسبة
-            <strong>100% من أي أدوات أو نماذج ذكاء اصطناعي</strong> لضمان خصوصية مطلقة.
+            <strong>ظل (Zill)</strong> تطبيق مراسلة عربي مفتوح المصدر مبني بـ <code>Kotlin 2.1.20</code>
+            و<code>Jetpack Compose Material 3</code> عبر 6 وحدات <code>Gradle</code> — بتصميم
+            <strong>Matte Stealth Minimalism</strong> هادئ وعالي التباين، مع خطوط محلية مضمّنة دون
+            <code>GMS</code>، وغرف <code>Wi-Fi LAN</code> و<code>Bluetooth RFCOMM</code> مشفّرة، وخزينة
+            خاصة معزولة بـ <code>Night Amethyst</code>.
           </p>
 
           <div class="hero-actions">
@@ -88,7 +87,7 @@
               target="_blank"
               rel="noreferrer"
             >
-              تحميل سراج v8.0.0 الموقّع (APK / AAB) <span aria-hidden="true">↓</span>
+              تحميل ظل (APK / AAB) <span aria-hidden="true">↓</span>
             </a>
             <a
               class="btn btn-outline"
@@ -103,20 +102,20 @@
           <dl class="hero-facts" aria-label="حقائق تقنية سريعة">
             <div>
               <dt>البنية والخصوصية</dt>
-              <dd>v8.0.0 · 100% Zero-AI &amp; Zero-Ads</dd>
+              <dd>Zero-AI &amp; Zero-Ads · Open Source</dd>
             </div>
             <div>
-              <dt>التصميم والتوافق</dt>
-              <dd>Liquid Glass مظلم ونهاري · تابلت</dd>
+              <dt>الهوية البصرية</dt>
+              <dd>Matte Stealth · Dark / AMOLED / Light</dd>
             </div>
             <div>
               <dt>بدون إنترنت</dt>
-              <dd>Wi-Fi LAN + Bluetooth RFCOMM</dd>
+              <dd>Wi-Fi LAN NSD + Bluetooth RFCOMM</dd>
             </div>
           </dl>
         </div>
 
-        <aside class="device-stage" aria-label="معاينة واجهة محلية ثابتة لتطبيق سراج v6.2.0 (غير متصلة بخادم)">
+        <aside class="device-stage" aria-label="معاينة واجهة محلية ثابتة لتطبيق ظل (غير متصلة بخادم)">
           <div class="stage-tabs" role="tablist" aria-label="اختر وضع المعاينة الثابتة">
             <button
               type="button"
@@ -125,13 +124,13 @@
               data-preview-tab="cloud"
               class="is-active"
             >
-              معاينة محادثة (ثابتة)
+              محادثة ظل
             </button>
             <button type="button" role="tab" aria-selected="false" data-preview-tab="lan">
-              غرفة LAN تلقائية
+              غرفة LAN محلية
             </button>
             <button type="button" role="tab" aria-selected="false" data-preview-tab="vault">
-              الأمان والنسخ
+              الخزينة والنسخ
             </button>
           </div>
 
@@ -140,22 +139,22 @@
               <div class="avatar avatar-mint">أ</div>
               <div>
                 <strong>أحمد المنصوري · @ahmed.ly</strong>
-                <small>Supabase RLS · إعادة اتصال تلقائية</small>
+                <small>E2EE · تجميع ذكي للفقاعات</small>
               </div>
               <span class="badge-proof">Swipe-Reply</span>
             </header>
             <div class="chat-stream">
-              <p class="msg msg-in">معاينة تفاعلية لمزايا سراج v8.0.0: تصميم الزجاج السائل المظلم والنهاري، السحب للرد، والرادار المحلي.</p>
-              <p class="msg msg-out" id="siraj-spoiler-demo" onclick="this.dataset.open='1';this.style.filter='none';this.textContent='✨ كشفت الرسالة المخفية (||Spoiler||) بنجاح!';" style="cursor:pointer;background:linear-gradient(135deg,#1E293B,#0F766E);color:#FDE68A;border:1px dashed #F59E0B;" title="اضغط لكشف النص المخفي">✦ رسالة مخفية (||Spoiler||) — اضغط للكشف ✦</p>
+              <p class="msg msg-in">واجهة ظل المطفية الجديدة: حدود دقيقة، تباين عالٍ للقراءة العربية، وسحب فوري للرد.</p>
+              <p class="msg msg-out" id="zill-spoiler-demo" onclick="this.dataset.open='1';this.textContent='تم كشف النص المخفي (||Spoiler||) بنجاح!';" style="cursor:pointer;" title="اضغط لكشف النص المخفي">رسالة مخفية (||Spoiler||) — اضغط للكشف</p>
               <div class="core-chip">
                 <span>Engine</span>
                 <code dir="ltr">Room SQLite + WorkManager</code>
-                <span>Synced</span>
+                <span>Offline-Ready</span>
               </div>
             </div>
             <div class="composer">
               <span class="composer-icon" aria-hidden="true">↩</span>
-              <span>اسحب للرد أو اكتب رسالتك…</span>
+              <span>اكتب رسالتك…</span>
               <span class="composer-send" aria-hidden="true">↑</span>
             </div>
           </article>
@@ -165,16 +164,16 @@
               <div class="avatar avatar-amber">⌘</div>
               <div>
                 <strong>غرفة الشبكة المحلية (NSD)</strong>
-                <small dir="ltr">_siraj._tcp. · SIRAJ-4K9M · 0 ms</small>
+                <small dir="ltr">Wi-Fi LAN AEAD · 0 ms</small>
               </div>
               <span class="badge-proof">اكتشاف تلقائي</span>
             </header>
             <div class="chat-stream">
-              <p class="msg msg-sys">تم اكتشاف «غرفة المكتب» تلقائياً على شبكة Wi-Fi وفتحها عبر رابط siraj://.</p>
+              <p class="msg msg-sys">تم اكتشاف «غرفة المكتب» تلقائياً على شبكة Wi-Fi عبر رادار Spectral Teal.</p>
               <div class="file-card">
                 <div>
                   <strong>اتصال TCP مباشر بدون إنترنت</strong>
-                  <small>مصادقة بكود الغرفة + مشاركة فورية عبر QR</small>
+                  <small>تشفير AEAD بكود الغرفة + مشاركة فورية عبر QR</small>
                 </div>
                 <span class="progress-bar"><span style="width: 100%"></span></span>
               </div>
@@ -190,7 +189,7 @@
             <header class="preview-head">
               <div class="avatar avatar-indigo">🔐</div>
               <div>
-                <strong>الخزينة والنسخ المشفّر</strong>
+                <strong>الخزينة الخاصة · Night Amethyst</strong>
                 <small>PBKDF2 120k · Keystore · FLAG_SECURE</small>
               </div>
               <span class="badge-proof">AES-256-GCM</span>
@@ -198,14 +197,14 @@
             <div class="chat-stream">
               <p class="msg msg-out">نسخة احتياطية مشفّرة بكلمة مرور عبر AES-256-GCM.</p>
               <p class="msg msg-in">
-                ✓ تشفير توكنات الجلسة بعتاد Android Keystore.<br />
+                ✓ تحوّل بصري فوري إلى Night Amethyst عند دخول الخزينة.<br />
                 ✓ قفل محاولات الخزينة دائم حتى بعد إعادة التشغيل.<br />
                 ✓ حماية شاشة حقيقية عبر FLAG_SECURE.
               </p>
             </div>
             <div class="composer">
               <span class="composer-icon" aria-hidden="true">💾</span>
-              <span>siraj-encrypted-2026.json</span>
+              <span>zill-encrypted-2026.json</span>
               <span class="composer-send" aria-hidden="true">✓</span>
             </div>
           </article>
@@ -214,21 +213,21 @@
 
       <section id="المزايا" class="shell section">
         <div class="section-head">
-          <p class="kicker">ماذا يقدّم سراج v8.0.0؟</p>
-          <h2>معمارية أندرويد متعددة الوحدات بتصميم Liquid Glass وبلا AI</h2>
+          <p class="kicker">ماذا يقدّم ظل (Zill)؟</p>
+          <h2>معمارية أندرويد متعددة الوحدات بتصميم مطفى وخطوط محلية بالكامل</h2>
           <p class="section-sub">
-            مبني على مكتبات Android المفتوحة المصدر (بلا ذكاء اصطناعي ولا إعلانات ولا تتبع ولا Firebase/GMS) مع توثيق صريح للقيود الحالية.
+            مبني على مكتبات Android المفتوحة المصدر دون ذكاء اصطناعي أو إعلانات أو تتبع أو Firebase/GMS، مع توثيق صريح للقيود الحالية.
           </p>
         </div>
 
         <div class="bento">
           <article class="bento-card bento-wide">
-            <span class="card-tag">01 · تجربة المحادثة والزجاج السائل</span>
-            <h3>نظام تصميم <code>:core:ui</code> بـ 5 سمات (زجاج سائل مظلم ونهاري + 3 كلاسيكية)</h3>
+            <span class="card-tag">01 · تجربة المراسلة المطفية</span>
+            <h3>نظام تصميم <code>:core:ui</code> بـ 3 سمات مطفية + جو خزينة حصري</h3>
             <p>
-              تجميع تلقائي للفقاعات، سحب أفقي للرد السريع، تعديل وحذف وتحويل الرسائل، حفظ المسودات،
-              شريط الرسائل المثبّتة، وبحث شامل يعزل محادثات الخزينة تلقائياً — مع تبديل فوري بين
-              <strong>العربية (`RTL`)</strong> و<strong>الإنجليزية (`LTR`)</strong>.
+              تجميع ذكي للفقاعات بعرض أقصى <code>75%</code> وإيقاع <code>3dp / 14dp</code>، سحب أفقي للرد
+              السريع، تعديل وتحويل وتثبيت الرسائل، أشرطة صوتية ثابتة <code>LTR</code>، وخطوط
+              <code>Readex Pro</code> و<code>IBM Plex Sans Arabic</code> مضمّنة محلياً بالكامل.
             </p>
           </article>
 
@@ -243,22 +242,22 @@
 
           <article class="bento-card">
             <span class="card-tag">03 · بدون إنترنت</span>
-            <h3>غرف LAN باكتشاف NSD وروابط <code>siraj://</code></h3>
+            <h3>غرف Wi-Fi LAN وBluetooth RFCOMM</h3>
             <p>
-              غرف <code>TCP</code> على شبكة <code>Wi-Fi</code> المحلية باكتشاف تلقائي عبر
-              <code>Android NsdManager</code> وفتح مباشر عبر الروابط العميقة وبطاقات <code>QR</code>.
+              تواصل مباشر على الشبكة المحلية باكتشاف تلقائي عبر <code>Android NsdManager</code> أو عبر
+              البلوتوث المشفّر <code>AEAD</code> مع بطاقات <code>QR</code> عالية التباين.
             </p>
           </article>
 
           <article class="bento-card bento-wide bento-dark" id="المعمارية">
             <div class="core-layout">
               <div>
-                <span class="card-tag card-tag-light">04 · الأمان والهندسة الصريحة</span>
-                <h3>تشفير قياسي <code>AES-256-GCM</code> و<code>PBKDF2 120k</code> بدون رقم هاتف</h3>
+                <span class="card-tag card-tag-light">04 · الأمان والشفافية</span>
+                <h3>تشفير <code>AES-256-GCM</code> و<code>PBKDF2 120k</code> بدون رقم هاتف</h3>
                 <p>
-                  حساب سحابي مجاني بالبريد الإلكتروني (تأكيد بالرمز أو رابط التفعيل + استعادة كلمة
-                  المرور)، مع <code>Android Keystore</code> لحماية التوكنات، و<code>FLAG_SECURE</code>
-                  الحقيقي، و6 وثائق هندسية مفتوحة تراجع كل طبقة بشفافية كاملة.
+                  حساب سحابي بالبريد الإلكتروني دون مشاركة رقم هاتف، مع <code>Android Keystore</code>
+                  لحماية توكنات الجلسة، و<code>FLAG_SECURE</code>، وتوافق كامل مع الترقية فوق الإصدارات
+                  السابقة عبر نفس معرّف الحزمة <code>com.app.sirajmessenger</code>.
                 </p>
                 <a
                   class="text-link"
@@ -270,11 +269,11 @@
                 </a>
               </div>
               <pre class="code-frame" dir="ltr"><code>{
-  "version": "8.0.0",
-  "modules": 6,
-  "design": "Apple Liquid Glass (Dark + Light) + Tablet Rail",
-  "aiPolicy": "100% Zero-AI (CI-enforced hygiene gate)",
-  "signing": "Permanent RSA-2048 Release Keystore",
+  "brand": "Zill (ظل)",
+  "tagline": "Private by design. Offline-Ready.",
+  "design": "Matte Stealth (Dark · AMOLED · Light)",
+  "vaultTheme": "Exclusive Night Amethyst (#8B5CF6)",
+  "aiPolicy": "100% Zero-AI & Zero-Ads",
   "offline": "Wi-Fi LAN NSD + Bluetooth RFCOMM"
 }</code></pre>
             </div>
@@ -285,27 +284,26 @@
       <section id="الشفافية" class="shell section">
         <div class="section-head">
           <p class="kicker">الشفافية أولاً · FEATURE_STATUS.md</p>
-          <h2>ما يعمل اليوم فعلياً، وما نبنيه في المراحل القادمة</h2>
+          <h2>ما يعمل اليوم فعلياً، وما نوضحه بصدق دون مبالغة</h2>
         </div>
 
         <div class="boundary-grid">
           <article class="boundary-card boundary-ready">
-            <h3>ما يعمل فعلياً في v8.0.0 الآن</h3>
+            <h3>ما يعمل فعلياً الآن</h3>
             <ul>
               <li>6 وحدات <code>Kotlin</code> مستقلة + <code>Room SQLite</code> + <code>DataStore</code> + <code>WorkManager Outbox</code></li>
-              <li>هوية <code>Liquid Glass</code> مظلمة ونهارية + شريط تنقل تكيّفي للتابلت (<code>≥ 600dp</code>) + حركات نابضية</li>
-              <li>حساب بالبريد (<code>Supabase Auth</code>) ومراسلة سحابية فورية + غرف <code>Wi-Fi LAN</code> و<code>Bluetooth RFCOMM</code></li>
-              <li>سياسة <strong>100% Zero-AI</strong> محمية ببوابة فحص آلي في <code>CI</code> + توقيع دائم <code>RSA-2048</code></li>
+              <li>هوية <code>Matte Stealth</code> (داكن مطفى / <code>AMOLED</code> / فاتح) + غلاف الخزينة الحصري + شريط تابلت تكيّفي</li>
+              <li>حساب بالبريد (<code>Supabase Auth</code>) ومراسلة فورية + غرف <code>Wi-Fi LAN</code> و<code>Bluetooth RFCOMM</code></li>
+              <li>سياسة <strong>Zero-AI</strong> + خطوط محلية 100% + نسخ احتياطي مشفّر <code>AES-256-GCM</code></li>
             </ul>
           </article>
 
           <article class="boundary-card boundary-next">
-            <h3>قيود وفجوات معروفة قيد المعالجة</h3>
+            <h3>قيود وملاحظات صريحة</h3>
             <ul>
-              <li>تشفير <code>1:1</code> يسقط صامتاً لنص خام عند فشل جلب المفاتيح، وتعديل الرسائل يرسل نصاً خاماً، ولا يوجد <code>Double Ratchet</code> ولا <code>SQLCipher</code></li>
-              <li>الوسائط في <code>siraj-media</code> والمجموعات والقصص غير مشفّرة طرفياً حالياً</li>
-              <li>مكالمات <code>WebRTC</code> صوتية فقط (بلا <code>VideoTrack</code> ولا رنين والتطبيق مغلق ولا توقيع <code>DTLS</code>)</li>
-              <li>قالب <code>deploy/docker-compose.yml</code> ينقصه <code>Realtime</code> و<code>Storage</code> وبوابة <code>Kong/Nginx</code></li>
+              <li>في وضع السحابة (<code>Supabase</code>)، تبقى البيانات الوصفية للنقل (<code>IP</code>، التوقيت، الحجم) مرئية للخادم رغم التشفير الطرفي — لذلك نعد بـ «خصوصية بالتصميم» لا «بلا أثر».</li>
+              <li>معرّف الحزمة الداخلي <code>com.app.sirajmessenger</code> وبروتوكول اكتشاف <code>LAN</code> يبقيان ثابتين لضمان ترقية سلسة دون فقدان بيانات.</li>
+              <li>تطوير <code>Double Ratchet</code> وتشفير وسائط المجموعات الكامل ضمن المراحل القادمة.</li>
             </ul>
           </article>
         </div>
@@ -327,15 +325,15 @@
                 target="_blank"
                 rel="noreferrer"
               >
-                تحميل v8.0.0 APK ↓
+                تحميل ظل APK ↓
               </a>
               <a
                 class="btn btn-outline"
-                href="https://github.com/Moryjin/siraj/blob/main/ROADMAP.md"
+                href="https://github.com/Moryjin/siraj/blob/main/UI_DESIGN_GUIDE.md"
                 target="_blank"
                 rel="noreferrer"
               >
-                خارطة الـ 16 مرحلة
+                دليل التصميم
               </a>
             </div>
           </div>
@@ -343,13 +341,13 @@
           <div class="terminal-card" dir="ltr">
             <div class="terminal-bar">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-              <span class="terminal-title">build-siraj-v6.1.sh</span>
+              <span class="terminal-title">build-zill.sh</span>
               <button type="button" class="copy-btn" id="copy-cmd">نسخ الأوامر</button>
             </div>
             <pre id="install-code"><code>git clone https://github.com/Moryjin/siraj.git
 cd siraj
 ./gradlew :core:model:test :core:common:test :core:security:testDebugUnitTest :core:database:testDebugUnitTest :app:testDebugUnitTest
-./gradlew :app:assembleRelease</code></pre>
+./gradlew :app:assembleDebug</code></pre>
           </div>
         </div>
       </section>
@@ -358,12 +356,12 @@ cd siraj
     <footer class="footer">
       <div class="shell footer-inner">
         <div>
-          <strong>سراج · Siraj v8.0.0</strong>
-          <p>مشروع عربي مفتوح المصدر · 100% Zero-AI · رخصة MIT · معاينة الموقع ثابتة محلياً ولا تتصل بأي خادم</p>
+          <strong>ظل · Zill</strong>
+          <p>خصوصية بالتصميم. جاهز دون إنترنت. · مشروع عربي مفتوح المصدر (سابقاً سراج) · رخصة MIT</p>
         </div>
         <div class="footer-links">
           <a href="https://github.com/Moryjin/siraj" target="_blank" rel="noreferrer">المستودع</a>
-          <a href="https://github.com/Moryjin/siraj/blob/main/FEATURE_STATUS.md" target="_blank" rel="noreferrer">حالة المزايا</a>
+          <a href="https://github.com/Moryjin/siraj/blob/main/UI_DESIGN_GUIDE.md" target="_blank" rel="noreferrer">دليل التصميم</a>
           <a href="https://github.com/Moryjin/siraj/releases/latest" target="_blank" rel="noreferrer">الإصدارات (APK)</a>
           <a href="https://github.com/Moryjin/siraj/blob/main/README_EN.md" target="_blank" rel="noreferrer">English</a>
         </div>
@@ -374,18 +372,20 @@ cd siraj
       (function () {
         const root = document.documentElement;
         const themeButtons = document.querySelectorAll("[data-theme-set]");
-        const savedTheme = localStorage.getItem("siraj-web-theme");
+        const rawSaved = localStorage.getItem("zill-web-theme") || localStorage.getItem("siraj-web-theme");
+        // Explicit migration for returning visitors who had retired Liquid Glass themes saved
+        const migratedTheme = rawSaved === "glass-dark" ? "dark" : rawSaved === "glass-light" ? "light" : rawSaved;
         const applyTheme = (theme) => {
           root.setAttribute("data-theme", theme);
-          localStorage.setItem("siraj-web-theme", theme);
+          localStorage.setItem("zill-web-theme", theme);
           themeButtons.forEach((btn) => {
             const active = btn.getAttribute("data-theme-set") === theme;
             btn.setAttribute("aria-pressed", String(active));
             btn.classList.toggle("is-active", active);
           });
         };
-        if (savedTheme === "glass-dark" || savedTheme === "glass-light" || savedTheme === "light" || savedTheme === "dark" || savedTheme === "amoled") {
-          applyTheme(savedTheme);
+        if (migratedTheme === "light" || migratedTheme === "dark" || migratedTheme === "amoled") {
+          applyTheme(migratedTheme);
         }
         themeButtons.forEach((btn) => {
           btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme-set")));

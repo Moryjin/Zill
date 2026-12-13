@@ -1,60 +1,64 @@
-# Siraj — UI/UX Design Guide (`UI_DESIGN_GUIDE.md`)
+<div dir="rtl" align="right">
 
-> **Design Identity:** *Lantern & Proof (السراج واليقين)* — Calm, dignified, Arabic-first communication crafted for long daily reading without visual clutter or clone aesthetics.
+# دليل نظام التصميم — **ظل / Zill** (`UI_DESIGN_GUIDE.md`)
 
----
-
-## 1. Visual Identity & Brand Principles
-
-- **Independent Character:** Warm amber lantern light (`#F59E0B` / `#D97706`) paired with deep midnight indigo (`#0B1021` / `#141B34`) and calm desert-oasis emerald (`#0F766E` / `#2DD4BF`) for trust/delivery signals. Never mimics WhatsApp green or Telegram blue.
-- **Arabic-First Precision:** Every layout originates in `LayoutDirection.Rtl` with proper directional mirroring, optical alignment, and crisp mixed Arabic+English BiDi rendering (`@siraj_id`, timestamps, IP/ports isolated cleanly). Full English `LTR` support mirrors gracefully without degrading Arabic.
-- **Calm Information Hierarchy:** Generous breathing room, clear typographic contrast, restrained elevation, and zero intrusive banners or fake badges.
+> **الهوية البصرية:** *البساطة الخفيّة المطفية (`Matte Stealth Minimalism`)* — أسطح سوداء مطفية متقنة، تباين حاد ومريح للقراءة العربية الطويلة، حدود شعرية دقيقة، وصفر ضوضاء بصرية.
+> **الشعار اللفظي:** **`خصوصية بالتصميم. جاهز دون إنترنت.`** (`Private by design. Offline-Ready.`)
 
 ---
 
-## 2. Centralized Design System Tokens (`:core:ui`)
+## 1. مبادئ الهوية والتصميم
 
-### 2.1 Color System (3 Themes + Custom Accent Presets)
-- **Light (`النهار الهادئ`):** Warm alabaster background (`#F7F4EE`), crisp paper surface (`#FFFFFF`), deep indigo ink (`#111827`), soft warm borders (`#E5DFD3`).
-- **Dark (`سراج الليل`):** Midnight navy (`#0B1021`), elevated slate cards (`#131A33`), warm ivory ink (`#F5F2EB`), subtle luminous borders (`#242E52`).
-- **True AMOLED (`أسود نقي`):** True `#000000` canvas, `#0C0F19` elevated surfaces for zero-burn OLED power savings.
-- **Selectable Accent Presets:**
-  1. `AMBER` (Default Lantern — `#F59E0B` / `#D97706`)
-  2. `EMERALD` (Oasis — `#14B8A6` / `#0F766E`)
-  3. `COBALT` (Night Sky — `#60A5FA` / `#2563EB`)
-  4. `ROSE` (Warm Terracotta — `#FB7185` / `#E11D48`)
-- **Contrast Rule:** All body text meets WCAG AA (≥4.5:1); primary buttons and interactive icons meet ≥3:1 non-text contrast across all 3 themes and 4 accents.
-
-### 2.2 Arabic & Latin Typography
-- **Display & Headings:** `Readex Pro` (`SemiBold`, `Bold`) — geometric, modern Arabic curves with crisp legibility at `20sp–30sp`.
-- **Body & Chat Bubbles:** `IBM Plex Sans Arabic` (`Regular`, `Medium`, `SemiBold`, `Bold`) — relaxed line-height (`1.45×–1.55×`) optimized for long Arabic messages and mixed technical tokens.
-- **Monospace / Handles / Codes:** Tabular numerals for timestamps, OTP codes, and room codes (`SIRAJ-XXXX`).
-
-### 2.3 Spacing, Radii & Elevation (`SirajSpacing`, `SirajShapes`)
-- **Spacing Scale:** `xxs = 4dp`, `xs = 8dp`, `sm = 12dp`, `md = 16dp`, `lg = 20dp`, `xl = 24dp`, `xxl = 32dp`.
-- **Corner Radii:** `chip = 12dp`, `input = 14dp`, `button = 15dp`, `card = 20dp`, `bubble = 18dp` (with directional tail corner `4dp`), `sheet = 26dp`, `pill = 999dp`.
-- **Touch Targets:** Minimum `48dp × 48dp` on every interactive icon, tab, chip, and list action.
+- **وضوح مطفى بلا ضوضاء:** إلغاء تأثيرات الزجاج السائل الثقيلة والظلال المتداخلة والبطاقات المتكدسة، والاعتماد على تدرّج سطحي متزن وحدود `1dp` دقيقة.
+- **العربية أولاً (`Arabic RTL` + `English LTR`):** انطلاق كامل من `LayoutDirection.Rtl` مع ارتفاع سطر سخي للنصوص العربية (`15.5sp / 25sp` ≈ `1.6×`)، وصفر `letterSpacing` لحماية وصلات الحروف العربية، وإبقاء أشرطة الصوت (`Audio Timelines`) وحقول `@handle` و`PIN/OTP` بـ `LTR` ثابت.
+- **عزل بصري صادق للخزينة:** لون **`Night Amethyst`** (`#8B5CF6` داكن / `#7C3AED` فاتح) محجوز حصراً لغلاف `SirajVaultAtmosphere` داخل الخزينة الخاصة ولا يُعرض أبداً ضمن ألوان التخصيص العامة.
 
 ---
 
-## 3. Core Component Catalog (`:core:ui`)
+## 2. رموز نظام التصميم المركزي (`:core:ui`)
 
-All screens consume shared primitives from `:core:ui` (zero duplicated inline styling):
-- `SirajTheme` + `LocalSirajPalette` + `LocalSirajSpacing` + `LocalSirajShapes`
-- `SirajTopBar`, `SirajFloatingBottomBar`, `SirajSectionHeader`
-- `SirajPrimaryButton`, `SirajSecondaryButton`, `SirajIconTile`
-- `SirajTextField`, `SirajSearchBar`
-- `SirajCard`, `SirajStatusBanner` (Info / Success / Error / Offline)
-- `SirajEmptyStateCard`, `SirajLoadingState`
-- `SirajAvatarBadge`, `SirajStatusChip`, `LanternBrandEmblem`
-- `SirajQrShareCard`, `SirajMessageBubble` (grouped bubbles, reply quote, delivery ticks, reaction chips)
+### 2.1 السمات الثلاث والألوان الدلالية
+- **الداكن المطفى (`Zill Dark` — الافتراضي):**
+  - `background`: `#080A0E` | `surface`: `#10141C` | `elevated`: `#171D28`
+  - `border` (البطاقات): `#FFFFFF` بنسبة `7%` (`0x12FFFFFF`)
+  - `inputBorder` (المدخلات — `WCAG`): `#FFFFFF` بنسبة `14%` (`0x24FFFFFF`)، وعند التركيز `#2DD4BF` (`75%`)
+  - `text`: `#F3F4F6` | `muted`: `#94A3B8`
+  - `primary / primaryInk`: بلاتين ناصع `#E2E8F0` / `#080A0E`
+  - `mint` (`E2EE` & `LAN`): تيل طيفي `#2DD4BF`
+  - `myBubble / theirBubble`: `#202C3D` (مع حدّ `#2DD4BF` بنسبة `26%`) مقابل `#10141C`
+- **`AMOLED` نقي:** `background = #000000`، `surface = #0B0E14`، `elevated = #131822`.
+- **الفاتح (`Daylight Mist`):** `background = #F6F7F9`، `surface = #FFFFFF`، `elevated = #ECEFF4`، `text = #0F172A`، `muted = #475569`، `inputBorder = 18%`، `mint = #0D9488`.
+- **ترحيل السمات القديمة:** أي قيمة مخزّنة لـ `LIQUID_GLASS_DARK` أو `LIQUID_GLASS_LIGHT` تُرحَّل صراحةً عند القراءة عبر `AppThemeMode.normalizedForZill()` إلى `DARK` و`LIGHT`.
+- **خيارات التمييز الصادقة (`SirajAccentPreset`):** `EMERALD` (تيل `#2DD4BF`)، `AMBER` (عنبر `#F59E0B`)، `COBALT` (أزرق `#3B82F6`)، `ROSE` (قرمزي `#F43F5E`).
+
+### 2.2 الخطوط المحلية المضمّنة (صفر `GMS` / صفر اتصال خارجي)
+- **العناوين:** `Readex Pro` (`SemiBold`, `Bold`) مضمّن محلياً في `core/ui/src/main/res/font/`.
+- **المحتوى والرسائل:** `IBM Plex Sans Arabic` (`Regular`, `Medium`, `SemiBold`, `Bold`) مضمّن محلياً.
+
+### 2.3 الحركة والإيقاع (`SirajMotion` + `SirajNavTransitions`)
+- منحنيات `EaseOut` (`150ms–220ms`) ونوابض حرجة غير مرتدة (`Spring.DampingRatioNoBouncy`, `stiffness = 460f`).
+- تجميع فقاعات الرسائل: عرض أقصى `75%` (بحد أقصى `420dp` للتابلت)، تباعد `3dp` للرسائل المتتالية من نفس المرسل مقابل `14dp` عند تبدّل المتحدث، حشوة `13dp × 9dp`.
 
 ---
 
-## 4. Screen Quality Assurance Matrix
+## 3. فهرس المكوّنات الموحدة (`:core:ui`)
 
-Every redesigned screen (Milestone 3 onward) must pass visual & interactive verification across:
-1. **Arabic RTL** & **English LTR**
-2. **Light**, **Dark**, and **AMOLED** themes
-3. **Compact phone (`360dp`)**, **Standard (`412dp`)**, and **Tablet / Landscape (`840dp+`)**
-4. **System Font Scale (`1.0×` & `1.5×`)** and **TalkBack** semantic labels
+تعتمد جميع المكوّنات الداخلية بادئة `Siraj*` موحّدة لمنع دين التسمية المختلط:
+- `SirajTheme` · `SirajVaultAtmosphere` · `LocalSirajPalette` · `LocalSirajStrings`
+- `SirajBrandEmblem` · `SirajTopBar` · `SirajFloatingBottomBar` · `SirajTabletNavigationRail`
+- `SirajPrimaryButton` · `SirajSecondaryButton` · `SirajIconTile` · `sirajTextFieldColors`
+- `SirajSettingsRow` · `SirajBottomSheetContainer` · `SirajStatusBanner` · `SirajQrShareCard`
+- `SirajMessageBubble` · `SirajChatComposer` · `SirajDateDivider` · `SirajPinnedBanner`
+- `LiveLanSonarRadarCanvas` · `CallVoiceHaloCanvas` · `SpoilerParticleVeil`
+
+---
+
+## 4. مصفوفة التحقق اليدوي والآلي (`QA Matrix`)
+
+1. اختبار `Arabic RTL` على شاشة ضيقة (`360dp`) و`English LTR`.
+2. اختبار تكبير خط النظام **`200%`** (`font_scale = 2.0`) للفقاعات والـ `Composer`.
+3. فحص **`TalkBack`** للأوصاف الدلالية وترتيب التركيز.
+4. فحص وضع **`AMOLED`** ووضوح حدود حقول الإدخال (`14%`) وتمايز فقاعة المرسل (`#202C3D`) عند **سطوع منخفض (`15%–25%`)**.
+5. التحقق من تحوّل الخزينة السلس إلى **`Night Amethyst` (`#8B5CF6`)** وعودتها عند الخروج.
+
+</div>
