@@ -1,15 +1,22 @@
 package com.app.sirajmessenger.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -31,19 +39,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Reply
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +68,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,12 +78,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -80,15 +97,16 @@ import androidx.compose.ui.unit.sp
 import com.app.sirajmessenger.data.model.ChatMessage
 import com.app.sirajmessenger.data.model.MessageDeliveryStatus
 import com.app.sirajmessenger.data.model.SirajSpoilerParser
+import com.app.sirajmessenger.ui.theme.LocalReduceMotion
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import com.app.sirajmessenger.ui.theme.LocalSirajRadii
 import com.app.sirajmessenger.ui.theme.LocalSirajStrings
+import com.app.sirajmessenger.ui.theme.tabular
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Shared accessible input field colors enforcing WCAG-legible resting borders (14% dark / 18% light)
- * and crisp focused highlights across the app.
+ * Accessible input field colors enforcing >=3:1 resting contrast and crisp focus feedback.
  */
 @Composable
 fun sirajTextFieldColors(
@@ -111,9 +129,6 @@ fun sirajTextFieldColors(
     )
 }
 
-/**
- * Branded Matte Stealth Zill Splash Screen shown while Room + DataStore hydrate.
- */
 @Composable
 fun SirajSplashScreen() {
     val palette = LocalSirajPalette.current
@@ -129,7 +144,7 @@ fun SirajSplashScreen() {
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.padding(32.dp),
         ) {
-            SirajBrandEmblem(size = 88.dp)
+            SirajBrandEmblem(size = 86.dp)
             Text(
                 text = strings.appName,
                 style = MaterialTheme.typography.headlineLarge,
@@ -141,9 +156,9 @@ fun SirajSplashScreen() {
                 color = palette.muted,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
                 color = palette.mint,
             )
@@ -174,7 +189,7 @@ fun SirajPrimaryButton(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .height(50.dp),
     ) {
         if (loading) {
             CircularProgressIndicator(
@@ -244,7 +259,7 @@ fun SirajSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(99.dp),
         colors = sirajTextFieldColors(containerColor = palette.surface),
         modifier = modifier.fillMaxWidth(),
     )
@@ -275,19 +290,20 @@ fun SirajDateDivider(label: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = RoundedCornerShape(99.dp),
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.border),
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(99.dp))
+                .background(palette.surface)
+                .border(1.dp, palette.border, RoundedCornerShape(99.dp))
+                .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.tabular(),
                 color = palette.muted,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
     }
@@ -304,14 +320,11 @@ fun SirajPinnedBanner(
     Surface(
         onClick = onClick,
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 4.dp),
+        border = BorderStroke(0.5.dp, palette.border),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -322,11 +335,11 @@ fun SirajPinnedBanner(
                     .clip(RoundedCornerShape(99.dp))
                     .background(palette.mint),
             )
-            Icon(Icons.Rounded.PushPin, contentDescription = null, tint = palette.mint, modifier = Modifier.size(15.dp))
+            Icon(Icons.Rounded.PushPin, contentDescription = null, tint = palette.mint, modifier = Modifier.size(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (pinnedCount > 1) "${strings.pinnedLabel} ($pinnedCount)" else strings.pinnedLabel,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.tabular(),
                     color = palette.mint,
                 )
                 Text(
@@ -349,8 +362,8 @@ fun SirajDeliveryStatusIcon(
     val palette = LocalSirajPalette.current
     val (icon, color) = when (status) {
         MessageDeliveryStatus.PENDING -> Icons.Rounded.Schedule to tint.copy(alpha = 0.72f)
-        MessageDeliveryStatus.SENT -> Icons.Rounded.Check to tint.copy(alpha = 0.82f)
-        MessageDeliveryStatus.DELIVERED -> Icons.Rounded.DoneAll to tint.copy(alpha = 0.85f)
+        MessageDeliveryStatus.SENT -> Icons.Rounded.Check to tint.copy(alpha = 0.85f)
+        MessageDeliveryStatus.DELIVERED -> Icons.Rounded.DoneAll to tint.copy(alpha = 0.88f)
         MessageDeliveryStatus.READ -> Icons.Rounded.DoneAll to palette.mint
         MessageDeliveryStatus.FAILED -> Icons.Rounded.ErrorOutline to palette.danger
     }
@@ -363,11 +376,10 @@ fun SirajDeliveryStatusIcon(
 }
 
 /**
- * Zill Matte Stealth message bubble:
- * - Asymmetric consecutive grouping (3dp same-sender rhythm vs 14dp speaker shift)
- * - 75% max-width breathing room (capped at 420dp on tablets)
- * - Crisp non-bouncy horizontal swipe-to-reply with tactile threshold feedback
- * - Distinct sent-bubble contrast (#202C3D + tinted rim) vs received-bubble (#10141C + hairline border)
+ * Flagship Zill message bubble (Telegram / Signal craft):
+ * - 75% max-width, 13x9dp padding, 18dp corners with 5dp tail, 3dp intra-group / 14dp inter-speaker gap
+ * - Smooth 170ms EaseOut slide-in on send (respects Reduce Motion)
+ * - Disappearing-message timer badge, tabular timestamps, RTL-aware swipe-to-reply with haptic click
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -381,6 +393,7 @@ fun SirajMessageBubble(
 ) {
     val palette = LocalSirajPalette.current
     val strings = LocalSirajStrings.current
+    val reduceMotion = LocalReduceMotion.current
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
     val thresholdPx = with(density) { 52.dp.toPx() }
@@ -393,21 +406,38 @@ fun SirajMessageBubble(
         label = "swipeReplyOffset",
     )
 
-    val topCorner = if (groupedWithPrev) 6.dp else 20.dp
-    val tailCorner = if (groupedWithNext) 6.dp else 4.dp
+    // Subtle slide-in from composer direction for fresh messages (zero jump, skips if Reduce Motion)
+    val isRecent = remember(message.id) {
+        !reduceMotion && kotlin.math.abs(System.currentTimeMillis() - message.createdAtMs) < 3_500L
+    }
+    val enterSlideY = remember(message.id) { Animatable(if (isRecent) 14f else 0f) }
+    val enterAlpha = remember(message.id) { Animatable(if (isRecent) 0f else 1f) }
+    LaunchedEffect(message.id) {
+        if (isRecent) {
+            enterSlideY.animateTo(0f, tween(170, easing = SirajMotion.EaseOut))
+        }
+    }
+    LaunchedEffect(message.id) {
+        if (isRecent) {
+            enterAlpha.animateTo(1f, tween(150, easing = SirajMotion.EaseOut))
+        }
+    }
+
+    val topCorner = if (groupedWithPrev) 6.dp else 18.dp
+    val tailCorner = if (groupedWithNext) 6.dp else 5.dp
     val bubbleShape = if (message.fromMe) {
         RoundedCornerShape(
-            topStart = 20.dp,
+            topStart = 18.dp,
             topEnd = topCorner,
-            bottomStart = 20.dp,
+            bottomStart = 18.dp,
             bottomEnd = tailCorner,
         )
     } else {
         RoundedCornerShape(
             topStart = topCorner,
-            topEnd = 20.dp,
+            topEnd = 18.dp,
             bottomStart = tailCorner,
-            bottomEnd = 20.dp,
+            bottomEnd = 18.dp,
         )
     }
 
@@ -415,14 +445,18 @@ fun SirajMessageBubble(
     val bubbleFg = if (message.fromMe) palette.myBubbleText else palette.text
     val subFg = if (message.fromMe) palette.myBubbleText.copy(alpha = 0.68f) else palette.muted
     val bubbleBorder = if (message.fromMe) {
-        if (palette.myBubbleBorder != Color.Transparent) BorderStroke(1.dp, palette.myBubbleBorder) else null
+        if (palette.myBubbleBorder != Color.Transparent) BorderStroke(0.75.dp, palette.myBubbleBorder) else null
     } else {
-        BorderStroke(1.dp, palette.border)
+        BorderStroke(0.75.dp, palette.border)
     }
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                translationY = enterSlideY.value
+                alpha = enterAlpha.value
+            }
             .padding(
                 top = if (groupedWithPrev) 3.dp else 14.dp,
                 bottom = if (groupedWithNext) 0.dp else 2.dp,
@@ -458,7 +492,12 @@ fun SirajMessageBubble(
                     .align(if (message.fromMe) Alignment.CenterStart else Alignment.CenterEnd)
                     .padding(horizontal = 12.dp)
                     .size(34.dp)
-                    .alpha(replyProgress)
+                    .graphicsLayer {
+                        alpha = replyProgress
+                        val s = 0.75f + 0.25f * replyProgress
+                        scaleX = s
+                        scaleY = s
+                    }
                     .clip(CircleShape)
                     .background(palette.mintSoft),
                 contentAlignment = Alignment.Center,
@@ -501,7 +540,7 @@ fun SirajMessageBubble(
                                 .padding(bottom = 7.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
-                                    if (message.fromMe) Color.Black.copy(alpha = 0.22f) else palette.elevated,
+                                    if (message.fromMe) Color.Black.copy(alpha = 0.20f) else palette.elevated,
                                 )
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -543,8 +582,16 @@ fun SirajMessageBubble(
                     Row(
                         modifier = Modifier.align(Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        if (message.expiresAtMs != null) {
+                            Icon(
+                                Icons.Rounded.Timer,
+                                contentDescription = "رسالة مختفية",
+                                tint = palette.mint.copy(alpha = 0.85f),
+                                modifier = Modifier.size(11.dp),
+                            )
+                        }
                         if (message.pinned) {
                             Icon(Icons.Rounded.PushPin, contentDescription = null, tint = subFg, modifier = Modifier.size(11.dp))
                         }
@@ -552,9 +599,14 @@ fun SirajMessageBubble(
                             Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = subFg, modifier = Modifier.size(11.dp))
                         }
                         if (message.editedAtMs != null) {
-                            Text(strings.editedLabel, fontSize = 10.sp, color = subFg)
+                            Text(strings.editedLabel, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = subFg)
                         }
-                        Text(message.createdAtLabel, fontSize = 10.5.sp, color = subFg)
+                        Text(
+                            text = message.createdAtLabel,
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            fontSize = 10.5.sp,
+                            color = subFg,
+                        )
                         if (message.fromMe) {
                             SirajDeliveryStatusIcon(status = message.deliveryStatus, tint = subFg)
                         }
@@ -564,20 +616,23 @@ fun SirajMessageBubble(
 
             if (message.reactions.isNotEmpty()) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp),
                 ) {
                     message.reactions.forEach { emoji ->
                         Surface(
-                            onClick = { onReactionTap(emoji) },
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onReactionTap(emoji)
+                            },
                             shape = RoundedCornerShape(99.dp),
                             color = palette.surface,
                             border = BorderStroke(1.dp, palette.border),
                         ) {
                             Text(
                                 text = emoji,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                             )
                         }
                     }
@@ -588,7 +643,10 @@ fun SirajMessageBubble(
 }
 
 /**
- * Refined matte message composer supporting Reply preview, Edit mode, and accessible focus borders.
+ * Flagship Telegram / Signal thumb-zone pill composer:
+ * - Leading '+' attachment trigger (image / file / spoiler / tools)
+ * - Auto-growing multiline input with accessible resting/focused contour
+ * - Smooth morphing trailing button (Microphone <-> Send/Save) via AnimatedContent
  */
 @Composable
 fun SirajChatComposer(
@@ -600,18 +658,37 @@ fun SirajChatComposer(
     onCancelEdit: () -> Unit,
     onOpenTools: () -> Unit,
     onSend: () -> Unit,
+    onStartVoice: (() -> Unit)? = null,
 ) {
     val palette = LocalSirajPalette.current
     val strings = LocalSirajStrings.current
+    val reduceMotion = LocalReduceMotion.current
     val haptic = LocalHapticFeedback.current
     val canSend = text.isNotBlank()
-    val sendBg by animateColorAsState(
-        targetValue = if (canSend) palette.primary else palette.elevated,
-        label = "sendBtnBg",
+    var focused by remember { mutableStateOf(false) }
+
+    val capsuleBorder by animateColorAsState(
+        targetValue = if (focused) palette.inputBorderFocused else palette.inputBorder,
+        animationSpec = tween(if (reduceMotion) 0 else 150, easing = SirajMotion.EaseOut),
+        label = "composerBorder",
     )
-    val sendFg by animateColorAsState(
-        targetValue = if (canSend) palette.primaryInk else palette.muted,
-        label = "sendBtnFg",
+    val actionBg by animateColorAsState(
+        targetValue = when {
+            canSend -> palette.primary
+            onStartVoice != null -> palette.elevated
+            else -> palette.elevated
+        },
+        animationSpec = tween(if (reduceMotion) 0 else 150, easing = SirajMotion.EaseOut),
+        label = "composerActionBg",
+    )
+    val actionFg by animateColorAsState(
+        targetValue = when {
+            canSend -> palette.primaryInk
+            onStartVoice != null -> palette.mint
+            else -> palette.muted
+        },
+        animationSpec = tween(if (reduceMotion) 0 else 150, easing = SirajMotion.EaseOut),
+        label = "composerActionFg",
     )
 
     Column(
@@ -625,8 +702,8 @@ fun SirajChatComposer(
         val isEditing = editingPreview != null
         AnimatedVisibility(
             visible = bannerText != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
+            enter = fadeIn(tween(150)) + expandVertically(tween(170, easing = SirajMotion.EaseOut)),
+            exit = fadeOut(tween(120)) + shrinkVertically(tween(140, easing = SirajMotion.EaseOut)),
         ) {
             if (bannerText != null) {
                 Surface(
@@ -673,7 +750,7 @@ fun SirajChatComposer(
                             onClick = { if (isEditing) onCancelEdit() else onClearReply() },
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = null, tint = palette.muted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = palette.muted, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -685,42 +762,110 @@ fun SirajChatComposer(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            SirajIconTile(
-                icon = Icons.Rounded.Tune,
-                contentDescription = strings.chatToolsTitle,
-                onClick = onOpenTools,
-                tint = palette.muted,
-            )
+            // Unified matte input capsule containing '+' attach trigger + auto-expanding text field
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(palette.surface)
+                    .border(1.dp, capsuleBorder, RoundedCornerShape(24.dp))
+                    .padding(start = 4.dp, end = 14.dp, top = 2.dp, bottom = 2.dp),
+            ) {
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onOpenTools()
+                    },
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = strings.chatToolsTitle,
+                        tint = palette.muted,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
 
-            OutlinedTextField(
-                value = text,
-                onValueChange = onTextChange,
-                placeholder = { Text(strings.composerHint, color = palette.muted, style = MaterialTheme.typography.bodyMedium) },
-                maxLines = 5,
-                shape = RoundedCornerShape(22.dp),
-                colors = sirajTextFieldColors(containerColor = palette.surface),
-                modifier = Modifier.weight(1f),
-            )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 11.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (text.isEmpty()) {
+                        Text(
+                            text = strings.composerHint,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    BasicTextField(
+                        value = text,
+                        onValueChange = onTextChange,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.text),
+                        cursorBrush = SolidColor(palette.mint),
+                        maxLines = 5,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged { focused = it.isFocused },
+                    )
+                }
+            }
 
+            // Morphing Mic <-> Send / Save button
+            val showMic = !canSend && !isEditing && onStartVoice != null
             Surface(
                 onClick = {
                     if (canSend) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSend()
+                    } else if (showMic) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onStartVoice?.invoke()
                     }
                 },
                 shape = CircleShape,
-                color = sendBg,
+                color = actionBg,
                 border = if (canSend) null else BorderStroke(1.dp, palette.border),
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .semantics {
+                        contentDescription = when {
+                            isEditing -> strings.editingMessage
+                            canSend -> "إرسال"
+                            showMic -> "تسجيل رسالة صوتية"
+                            else -> "إرسال"
+                        }
+                    },
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isEditing) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
-                        contentDescription = if (isEditing) strings.editingMessage else "Send",
-                        tint = sendFg,
-                        modifier = Modifier.size(20.dp),
-                    )
+                    AnimatedContent(
+                        targetState = Triple(showMic, isEditing, canSend),
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                fadeIn(tween(0)).togetherWith(fadeOut(tween(0)))
+                            } else {
+                                (fadeIn(tween(150, easing = SirajMotion.EaseOut)) + scaleIn(tween(150, easing = SirajMotion.EaseOut), initialScale = 0.82f))
+                                    .togetherWith(fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.82f))
+                            }
+                        },
+                        label = "micSendMorph",
+                    ) { (mic, editing, _) ->
+                        Icon(
+                            imageVector = when {
+                                editing -> Icons.Rounded.Check
+                                mic -> Icons.Rounded.Mic
+                                else -> Icons.AutoMirrored.Rounded.Send
+                            },
+                            contentDescription = null,
+                            tint = actionFg,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
                 }
             }
         }

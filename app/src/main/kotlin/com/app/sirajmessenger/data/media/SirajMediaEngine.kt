@@ -37,6 +37,7 @@ data class VoicePlaybackState(
     val activeMessageId: String? = null,
     val isPlaying: Boolean = false,
     val progress: Float = 0f,
+    val speed: Float = 1.0f,
 )
 
 /**
@@ -63,6 +64,7 @@ class SirajMediaEngine(context: Context) {
 
     private var player: MediaPlayer? = null
     private var playbackTicker: Job? = null
+    private var currentSpeed: Float = 1.0f
     private val _playbackState = MutableStateFlow(VoicePlaybackState())
     val playbackState: StateFlow<VoicePlaybackState> = _playbackState.asStateFlow()
 
@@ -271,14 +273,22 @@ class SirajMediaEngine(context: Context) {
             val mp = MediaPlayer().apply {
                 setDataSource(localPathOrUrl)
                 prepare()
+                if (currentSpeed != 1.0f) {
+                    runCatching { playbackParams = playbackParams.setSpeed(currentSpeed) }
+                }
                 start()
                 setOnCompletionListener { stopVoicePlayback() }
             }
             player = mp
-            _playbackState.value = VoicePlaybackState(activeMessageId = messageId, isPlaying = true, progress = 0f)
+            _playbackState.value = VoicePlaybackState(
+                activeMessageId = messageId,
+                isPlaying = true,
+                progress = 0f,
+                speed = currentSpeed,
+            )
             playbackTicker = scope.launch {
                 while (isActive) {
-                    delay(120L)
+                    delay(100L)
                     val activePlayer = player ?: break
                     val dur = activePlayer.duration.coerceAtLeast(1)
                     val pos = activePlayer.currentPosition.coerceIn(0, dur)
@@ -286,6 +296,7 @@ class SirajMediaEngine(context: Context) {
                         activeMessageId = messageId,
                         isPlaying = activePlayer.isPlaying,
                         progress = pos.toFloat() / dur.toFloat(),
+                        speed = currentSpeed,
                     )
                     if (!activePlayer.isPlaying) break
                 }
@@ -295,13 +306,41 @@ class SirajMediaEngine(context: Context) {
         }
     }
 
+    fun cyclePlaybackSpeed(): Float {
+        val next = nextPlaybackSpeed(currentSpeed)
+        currentSpeed = next
+        player?.let { mp ->
+            runCatching {
+                val wasPlaying = mp.isPlaying
+                mp.playbackParams = mp.playbackParams.setSpeed(next)
+                if (!wasPlaying && mp.isPlaying) {
+                    mp.pause()
+                }
+            }
+        }
+        _playbackState.value = _playbackState.value.copy(speed = next)
+        return next
+    }
+
+    fun seekVoicePlayback(messageId: String, fraction: Float) {
+        val clamped = fraction.coerceIn(0f, 1f)
+        val activePlayer = player ?: return
+        if (_playbackState.value.activeMessageId != messageId) return
+        runCatching {
+            val dur = activePlayer.duration.coerceAtLeast(1)
+            val targetMs = (dur * clamped).toInt().coerceIn(0, dur)
+            activePlayer.seekTo(targetMs)
+            _playbackState.value = _playbackState.value.copy(progress = clamped)
+        }
+    }
+
     fun stopVoicePlayback() {
         playbackTicker?.cancel()
         playbackTicker = null
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
-        _playbackState.value = VoicePlaybackState()
+        _playbackState.value = VoicePlaybackState(speed = currentSpeed)
     }
 
     fun release() {
@@ -312,6 +351,12 @@ class SirajMediaEngine(context: Context) {
     companion object {
         const val MAX_ATTACHMENT_BYTES = 15L * 1024L * 1024L
         const val MAX_LOCAL_CACHE_BYTES = 60L * 1024L * 1024L
+
+        fun nextPlaybackSpeed(current: Float): Float = when {
+            current < 1.25f -> 1.5f
+            current < 1.75f -> 2.0f
+            else -> 1.0f
+        }
 
         fun downsampleWaveform(samples: List<Int>, targetBars: Int = 20): List<Int> {
             if (samples.isEmpty()) return List(targetBars) { 25 }

@@ -14,11 +14,18 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +47,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.app.sirajmessenger.ui.theme.LocalReduceMotion
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import kotlin.math.PI
 import kotlin.math.cos
@@ -298,5 +307,114 @@ fun CallVoiceHaloCanvas(
             }
         }
         content()
+    }
+}
+
+/**
+ * Calm 3-dot animated typing indicator (respects system Reduce Motion).
+ */
+@Composable
+fun SirajTypingDots(
+    color: Color = LocalSirajPalette.current.mint,
+    dotSize: Dp = 5.dp,
+    modifier: Modifier = Modifier,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val phase = if (reduceMotion) {
+        0f
+    } else {
+        val infinite = rememberInfiniteTransition(label = "typingDots")
+        val anim by infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart),
+            label = "typingPhase",
+        )
+        anim
+    }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (i in 0..2) {
+            val wave = if (reduceMotion) 0.7f else (0.35f + 0.65f * ((sin(phase - i * 0.9f) + 1f) / 2f))
+            Box(
+                modifier = Modifier
+                    .size(dotSize)
+                    .graphicsLayer { alpha = wave }
+                    .clip(CircleShape)
+                    .background(color),
+            )
+        }
+    }
+}
+
+/**
+ * Calm matte shimmer skeleton for flat 52dp-avatar chat rows during loading/hydration.
+ */
+@Composable
+fun SirajChatListSkeleton(
+    count: Int = 6,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalSirajPalette.current
+    val reduceMotion = LocalReduceMotion.current
+    val pulseAlpha = if (reduceMotion) {
+        0.55f
+    } else {
+        val infinite = rememberInfiniteTransition(label = "chatSkeleton")
+        val anim by infinite.animateFloat(
+            initialValue = 0.35f,
+            targetValue = 0.85f,
+            animationSpec = infiniteRepeatable(tween(1050, easing = LinearEasing), RepeatMode.Reverse),
+            label = "skeletonAlpha",
+        )
+        anim
+    }
+    val boneColor = palette.elevated.copy(alpha = pulseAlpha)
+    Column(modifier = modifier.fillMaxWidth()) {
+        repeat(count) { idx ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(boneColor),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (idx % 2 == 0) 0.45f else 0.36f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(boneColor),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (idx % 2 == 0) 0.78f else 0.64f)
+                            .height(11.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(boneColor.copy(alpha = pulseAlpha * 0.75f)),
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .width(30.dp)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(boneColor.copy(alpha = pulseAlpha * 0.7f)),
+                )
+            }
+        }
     }
 }

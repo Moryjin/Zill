@@ -1,5 +1,11 @@
 package com.app.sirajmessenger.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -18,14 +24,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Forum
@@ -35,7 +43,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,19 +53,32 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,12 +92,18 @@ import com.app.sirajmessenger.ui.components.AvatarBadge
 import com.app.sirajmessenger.ui.components.LanternEmptyCard
 import com.app.sirajmessenger.ui.components.SirajBottomSheetContainer
 import com.app.sirajmessenger.ui.components.SirajBrandEmblem
+import com.app.sirajmessenger.ui.components.SirajChatListSkeleton
 import com.app.sirajmessenger.ui.components.SirajIconTile
+import com.app.sirajmessenger.ui.components.SirajMotion
 import com.app.sirajmessenger.ui.components.SirajPrimaryButton
 import com.app.sirajmessenger.ui.components.SirajSearchField
 import com.app.sirajmessenger.ui.components.SirajSecondaryButton
+import com.app.sirajmessenger.ui.components.SirajTypingDots
+import com.app.sirajmessenger.ui.theme.LocalReduceMotion
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import com.app.sirajmessenger.ui.theme.LocalSirajStrings
+import com.app.sirajmessenger.ui.theme.tabular
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -122,13 +149,20 @@ fun ChatsScreen(
 ) {
     val palette = LocalSirajPalette.current
     val strings = LocalSirajStrings.current
+    val reduceMotion = LocalReduceMotion.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
     val state by vm.state.collectAsState()
     val cloudSignedIn by vm.cloudSignedIn.collectAsState()
     val syncing by vm.syncingInbox.collectAsState()
     val pendingOutbox by vm.pendingOutboxCount.collectAsState()
+    val peerTypingChatId by vm.peerTypingChatId.collectAsState()
 
     var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf("all") }
+    var searchExpanded by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf(SirajChatFolder.ALL.id) }
     var sheetChat by remember { mutableStateOf<ChatThread?>(null) }
     var showCreateGroup by remember { mutableStateOf(false) }
 
@@ -154,290 +188,386 @@ fun ChatsScreen(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            item(key = "header") {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Airy Telegram/Signal-style matte header (zero boxed containers)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            if (cloudSignedIn) vm.syncCloudInbox() else onOpenAccount()
+                        }
+                        .padding(vertical = 2.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        SirajBrandEmblem(size = 36.dp)
-                        Column {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = strings.appName,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = palette.text,
-                                )
-                                Surface(
-                                    onClick = { if (cloudSignedIn) vm.syncCloudInbox() else onOpenAccount() },
-                                    shape = RoundedCornerShape(99.dp),
-                                    color = if (cloudSignedIn) palette.mintSoft else palette.elevated,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (cloudSignedIn) palette.mint.copy(alpha = 0.25f) else palette.border,
-                                    ),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = if (syncing) Icons.Rounded.Sync else Icons.Rounded.CloudDone,
-                                            contentDescription = null,
-                                            tint = if (cloudSignedIn) palette.mint else palette.muted,
-                                            modifier = Modifier.size(12.dp),
-                                        )
-                                        Text(
-                                            text = if (cloudSignedIn) strings.cloudConnected else strings.standaloneMode,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (cloudSignedIn) palette.mint else palette.muted,
-                                        )
-                                    }
-                                }
-                            }
-                            if (state.profile.sirajId.isNotBlank()) {
-                                Text(
-                                    text = "\u2066@${state.profile.sirajId}\u2069",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = palette.muted,
-                                )
-                            }
-                        }
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SirajIconTile(
-                            icon = Icons.Rounded.Groups,
-                            contentDescription = "إنشاء أو انضمام لمجموعة",
-                            tint = palette.text,
-                            onClick = { showCreateGroup = true },
-                        )
-                        SirajIconTile(
-                            icon = Icons.Rounded.Search,
-                            contentDescription = strings.searchGlobalTitle,
-                            onClick = onOpenSearch,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(15.dp))
-                                .clickable(onClick = onOpenProfile),
-                        ) {
-                            AvatarBadge(
-                                name = state.profile.name.ifBlank { strings.appName },
-                                colorHex = 0xFF1E293BL,
-                                size = 46.dp,
-                                ringColor = palette.border,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (pendingOutbox > 0) {
-                item(key = "outbox-banner") {
-                    Surface(
-                        onClick = { vm.retryOfflineOutbox() },
-                        shape = RoundedCornerShape(14.dp),
-                        color = palette.mintSoft,
-                        border = BorderStroke(1.dp, palette.mint.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                    SirajBrandEmblem(size = 32.dp)
+                    Column {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
-                            Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = palette.mint, modifier = Modifier.size(18.dp))
                             Text(
-                                text = "${strings.outboxPending(pendingOutbox)} · ${strings.retryOutbox}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = palette.mint,
-                                modifier = Modifier.weight(1f),
+                                text = strings.appName,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = palette.text,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (cloudSignedIn) palette.mint else palette.muted.copy(alpha = 0.45f))
+                                    .semantics {
+                                        contentDescription = if (cloudSignedIn) strings.cloudConnected else strings.standaloneMode
+                                    },
                             )
                         }
+                        val subLine = if (state.profile.sirajId.isNotBlank()) {
+                            "\u2066@${state.profile.sirajId}\u2069 · ${if (cloudSignedIn) strings.cloudConnected else strings.standaloneMode}"
+                        } else {
+                            if (cloudSignedIn) strings.cloudConnected else strings.standaloneMode
+                        }
+                        Text(
+                            text = subLine,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (cloudSignedIn) palette.mint else palette.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SirajIconTile(
+                        icon = if (searchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                        contentDescription = strings.searchGlobalTitle,
+                        tint = if (searchExpanded) palette.mint else palette.text,
+                        onClick = {
+                            if (searchExpanded) {
+                                query = ""
+                                searchExpanded = false
+                            } else {
+                                searchExpanded = true
+                            }
+                        },
+                    )
+                    SirajIconTile(
+                        icon = Icons.Rounded.Lock,
+                        contentDescription = strings.quickVault,
+                        tint = palette.vaultAccent,
+                        onClick = onOpenVault,
+                    )
+                    SirajIconTile(
+                        icon = Icons.Rounded.Groups,
+                        contentDescription = "إنشاء أو انضمام لمجموعة",
+                        tint = palette.text,
+                        onClick = { showCreateGroup = true },
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(onClick = onOpenProfile)
+                            .semantics { contentDescription = "الملف الشخصي" },
+                    ) {
+                        AvatarBadge(
+                            name = state.profile.name.ifBlank { strings.appName },
+                            colorHex = 0xFF1E293BL,
+                            size = 36.dp,
+                            ringColor = palette.border,
+                        )
                     }
                 }
             }
 
-            item(key = "search-bar") {
-                SirajSearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = strings.searchPlaceholder,
-                )
-            }
-
-            item(key = "quick-dock") {
+            // Collapsible matte search pill (expands cleanly on demand)
+            AnimatedVisibility(
+                visible = searchExpanded,
+                enter = if (reduceMotion) fadeIn(tween(1)) else fadeIn(tween(160, easing = SirajMotion.EaseOut)) + expandVertically(tween(180, easing = SirajMotion.EaseOut)),
+                exit = if (reduceMotion) fadeOut(tween(1)) else fadeOut(tween(120, easing = SirajMotion.EaseOut)) + shrinkVertically(tween(150, easing = SirajMotion.EaseOut)),
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    QuickDockTile(Icons.Rounded.PersonAdd, strings.quickAddFriend, palette.primary, Modifier.weight(1f), onOpenAddFriend)
-                    QuickDockTile(Icons.Rounded.WifiTethering, strings.quickLan, palette.mint, Modifier.weight(1f), onOpenLan)
-                    QuickDockTile(Icons.Rounded.Bookmark, strings.quickNotes, palette.accent, Modifier.weight(1f)) {
-                        val notesId = vm.openSelfNotes()
-                        onOpenChat(notesId)
-                    }
-                    QuickDockTile(Icons.Rounded.Lock, strings.quickVault, palette.vaultAccent, Modifier.weight(1f), onOpenVault)
-                }
-            }
-
-            item(key = "filter-chips") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val folders = listOf(
-                        SirajChatFolder.ALL.id to strings.filterAll,
-                        SirajChatFolder.UNREAD.id to if (unreadChatsCount > 0) "${strings.filterUnread} ($unreadChatsCount)" else strings.filterUnread,
-                        SirajChatFolder.GROUPS.id to if (groupChatsCount > 0) "المجموعات ($groupChatsCount)" else "المجموعات",
-                        SirajChatFolder.MUTED.id to strings.filterMuted,
+                    SirajSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = strings.searchPlaceholder,
+                        modifier = Modifier.weight(1f),
                     )
-                    items(folders, key = { it.first }) { (id, lbl) ->
-                        val active = filter == id
-                        Surface(
-                            onClick = { filter = id },
-                            shape = RoundedCornerShape(99.dp),
-                            color = if (active) palette.primary else palette.surface,
-                            border = if (active) null else BorderStroke(1.dp, palette.border),
-                        ) {
-                            Text(
-                                text = lbl,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (active) palette.primaryInk else palette.muted,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            )
-                        }
-                    }
+                    SirajIconTile(
+                        icon = Icons.Rounded.TravelExplore,
+                        contentDescription = strings.searchGlobalTitle,
+                        tint = palette.mint,
+                        onClick = onOpenSearch,
+                    )
                 }
             }
 
-            if (visibleChats.isEmpty()) {
-                item(key = "empty-chats") {
-                    LanternEmptyCard(
-                        icon = Icons.Rounded.Forum,
-                        title = strings.noChatsTitle,
-                        description = strings.noChatsDesc,
-                        actions = {
-                            SirajPrimaryButton(
-                                text = strings.startChatCta,
-                                icon = Icons.Rounded.PersonAdd,
-                                onClick = onOpenAddFriend,
-                            )
-                            SirajSecondaryButton(
-                                text = strings.openNotesCta,
-                                icon = Icons.Rounded.Bookmark,
-                                onClick = {
-                                    val notesId = vm.openSelfNotes()
-                                    onOpenChat(notesId)
-                                },
-                            )
+            // Horizontal filter & quick-jump capsules (single sleek row, no 4-box dock)
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                item(key = "filter-all") {
+                    FilterCapsule(
+                        label = strings.filterAll,
+                        selected = filter == SirajChatFolder.ALL.id,
+                        onClick = { filter = SirajChatFolder.ALL.id },
+                    )
+                }
+                item(key = "filter-unread") {
+                    FilterCapsule(
+                        label = if (unreadChatsCount > 0) "${strings.filterUnread} ($unreadChatsCount)" else strings.filterUnread,
+                        selected = filter == SirajChatFolder.UNREAD.id,
+                        onClick = { filter = SirajChatFolder.UNREAD.id },
+                    )
+                }
+                item(key = "filter-groups") {
+                    FilterCapsule(
+                        label = if (groupChatsCount > 0) "المجموعات ($groupChatsCount)" else "المجموعات",
+                        selected = filter == SirajChatFolder.GROUPS.id,
+                        onClick = { filter = SirajChatFolder.GROUPS.id },
+                    )
+                }
+                item(key = "jump-lan") {
+                    FilterCapsule(
+                        label = strings.quickLan,
+                        selected = false,
+                        leadingIcon = Icons.Rounded.WifiTethering,
+                        accentTint = palette.mint,
+                        onClick = onOpenLan,
+                    )
+                }
+                item(key = "jump-notes") {
+                    FilterCapsule(
+                        label = strings.quickNotes,
+                        selected = false,
+                        leadingIcon = Icons.Rounded.Bookmark,
+                        accentTint = palette.accent,
+                        onClick = {
+                            val notesId = vm.openSelfNotes()
+                            onOpenChat(notesId)
                         },
                     )
                 }
-            } else {
-                items(visibleChats, key = { it.id }) { chat ->
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = palette.surface,
-                        border = BorderStroke(1.dp, palette.border),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .combinedClickable(
-                                onClick = {
-                                    vm.markChatRead(chat.id)
-                                    onOpenChat(chat.id)
-                                },
-                                onLongClick = { sheetChat = chat },
-                            ),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                item(key = "filter-muted") {
+                    FilterCapsule(
+                        label = strings.filterMuted,
+                        selected = filter == SirajChatFolder.MUTED.id,
+                        onClick = { filter = SirajChatFolder.MUTED.id },
+                    )
+                }
+            }
+
+            HorizontalDivider(thickness = 0.5.dp, color = palette.border)
+
+            LazyColumn(
+                contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                if (pendingOutbox > 0) {
+                    item(key = "outbox-banner", contentType = "outbox") {
+                        Surface(
+                            onClick = { vm.retryOfflineOutbox() },
+                            shape = RoundedCornerShape(14.dp),
+                            color = palette.mintSoft,
+                            border = BorderStroke(1.dp, palette.mint.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                         ) {
-                            AvatarBadge(
-                                name = chat.name,
-                                colorHex = chat.avatarColorHex,
-                                size = 48.dp,
-                                showStatusDot = chat.isCloud,
-                                statusDotColor = palette.mint,
-                            )
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                ) {
-                                    Text(
-                                        text = chat.name,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = palette.text,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false),
-                                    )
-                                    if (chat.verified) {
-                                        Icon(Icons.Rounded.Verified, contentDescription = null, tint = palette.mint, modifier = Modifier.size(15.dp))
-                                    }
-                                    if (chat.muted) {
-                                        Icon(Icons.Rounded.NotificationsOff, contentDescription = null, tint = palette.muted, modifier = Modifier.size(14.dp))
-                                    }
-                                }
-                                if (chat.draftText.isNotBlank()) {
-                                    Text(
-                                        text = "${strings.draftPrefix}${chat.draftText}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = palette.mint,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                } else {
-                                    Text(
-                                        text = chat.lastMessage.ifBlank { chat.handle },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = palette.muted,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                            Column(
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
+                                Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = palette.mint, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = chat.updatedAtLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (chat.unreadCount > 0) palette.mint else palette.muted,
+                                    text = "${strings.outboxPending(pendingOutbox)} · ${strings.retryOutbox}",
+                                    style = MaterialTheme.typography.labelMedium.tabular(),
+                                    color = palette.mint,
+                                    modifier = Modifier.weight(1f),
                                 )
-                                if (chat.unreadCount > 0) {
+                            }
+                        }
+                    }
+                }
+
+                when {
+                    syncing && state.chats.isEmpty() -> {
+                        item(key = "loading-skeleton", contentType = "skeleton") {
+                            SirajChatListSkeleton(count = 7)
+                        }
+                    }
+                    visibleChats.isEmpty() -> {
+                        item(key = "empty-chats", contentType = "empty") {
+                            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
+                                LanternEmptyCard(
+                                    icon = Icons.Rounded.Forum,
+                                    title = strings.noChatsTitle,
+                                    description = strings.noChatsDesc,
+                                    actions = {
+                                        SirajPrimaryButton(
+                                            text = strings.startChatCta,
+                                            icon = Icons.Rounded.PersonAdd,
+                                            onClick = onOpenAddFriend,
+                                        )
+                                        SirajSecondaryButton(
+                                            text = strings.openNotesCta,
+                                            icon = Icons.Rounded.Bookmark,
+                                            onClick = {
+                                                val notesId = vm.openSelfNotes()
+                                                onOpenChat(notesId)
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    else -> {
+                        itemsIndexed(
+                            items = visibleChats,
+                            key = { _, chat -> chat.id },
+                            contentType = { _, _ -> "chat_row" },
+                        ) { index, chat ->
+                            val isTypingHere = peerTypingChatId == chat.id
+                            val dismissState = rememberSwipeToDismissBoxState(
+                                confirmValueChange = { targetValue ->
+                                    when (targetValue) {
+                                        SwipeToDismissBoxValue.StartToEnd -> {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            val newMuted = !chat.muted
+                                            vm.setChatMuted(chat.id, newMuted)
+                                            scope.launch {
+                                                snackbarHostState.currentSnackbarData?.dismiss()
+                                                snackbarHostState.showSnackbar(
+                                                    message = if (newMuted) "تم كتم ${chat.name}" else "تم تفعيل إشعارات ${chat.name}",
+                                                    duration = SnackbarDuration.Short,
+                                                )
+                                            }
+                                            false
+                                        }
+                                        SwipeToDismissBoxValue.EndToStart -> {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            vm.setChatHidden(chat.id, true)
+                                            scope.launch {
+                                                snackbarHostState.currentSnackbarData?.dismiss()
+                                                val res = snackbarHostState.showSnackbar(
+                                                    message = "نُقلت «${chat.name}» إلى الخزينة الخاصة",
+                                                    actionLabel = "تراجع",
+                                                    duration = SnackbarDuration.Short,
+                                                )
+                                                if (res == SnackbarResult.ActionPerformed) {
+                                                    vm.setChatHidden(chat.id, false)
+                                                }
+                                            }
+                                            false
+                                        }
+                                        SwipeToDismissBoxValue.Settled -> false
+                                    }
+                                },
+                            )
+
+                            SwipeToDismissBox(
+                                state = dismissState,
+                                backgroundContent = {
+                                    val dir = dismissState.dismissDirection
+                                    val bgColor = when (dir) {
+                                        SwipeToDismissBoxValue.StartToEnd -> palette.elevated
+                                        SwipeToDismissBoxValue.EndToStart -> palette.vaultAccentSoft
+                                        SwipeToDismissBoxValue.Settled -> Color.Transparent
+                                    }
+                                    val align = if (dir == SwipeToDismissBoxValue.EndToStart) {
+                                        Alignment.CenterEnd
+                                    } else {
+                                        Alignment.CenterStart
+                                    }
                                     Box(
                                         modifier = Modifier
-                                            .clip(CircleShape)
-                                            .background(palette.mint)
-                                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                                            .fillMaxSize()
+                                            .background(bgColor)
+                                            .padding(horizontal = 24.dp),
+                                        contentAlignment = align,
                                     ) {
-                                        Text(
-                                            text = if (chat.unreadCount > 99) "99+" else chat.unreadCount.toString(),
-                                            color = Color(0xFF04201C),
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
+                                        when (dir) {
+                                            SwipeToDismissBoxValue.StartToEnd -> {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (chat.muted) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsOff,
+                                                        contentDescription = null,
+                                                        tint = palette.text,
+                                                        modifier = Modifier.size(20.dp),
+                                                    )
+                                                    Text(
+                                                        text = if (chat.muted) strings.unmuteChat else strings.muteChat,
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        color = palette.text,
+                                                    )
+                                                }
+                                            }
+                                            SwipeToDismissBoxValue.EndToStart -> {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                ) {
+                                                    Text(
+                                                        text = strings.moveToVault,
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        color = palette.vaultAccent,
+                                                    )
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Lock,
+                                                        contentDescription = null,
+                                                        tint = palette.vaultAccent,
+                                                        modifier = Modifier.size(20.dp),
+                                                    )
+                                                }
+                                            }
+                                            SwipeToDismissBoxValue.Settled -> Unit
+                                        }
                                     }
-                                }
+                                },
+                            ) {
+                                FlatChatRow(
+                                    chat = chat,
+                                    isPeerTyping = isTypingHere,
+                                    draftPrefix = strings.draftPrefix,
+                                    onClick = {
+                                        vm.markChatRead(chat.id)
+                                        onOpenChat(chat.id)
+                                    },
+                                    onLongClick = { sheetChat = chat },
+                                )
+                            }
+
+                            if (index < visibleChats.lastIndex) {
+                                HorizontalDivider(
+                                    thickness = 0.5.dp,
+                                    color = palette.border.copy(alpha = 0.7f),
+                                    modifier = Modifier.padding(start = 80.dp, end = 16.dp),
+                                )
                             }
                         }
                     }
@@ -445,15 +575,31 @@ fun ChatsScreen(
             }
         }
 
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 16.dp, vertical = 84.dp),
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                containerColor = palette.elevated,
+                contentColor = palette.text,
+                actionColor = palette.mint,
+                shape = RoundedCornerShape(14.dp),
+            )
+        }
+
         FloatingActionButton(
             onClick = onOpenAddFriend,
             containerColor = palette.primary,
             contentColor = palette.primaryInk,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 18.dp, bottom = 18.dp),
+                .padding(end = 18.dp, bottom = 18.dp)
+                .size(56.dp),
         ) {
             Icon(Icons.Rounded.PersonAdd, contentDescription = strings.quickAddFriend)
         }
@@ -506,43 +652,188 @@ fun ChatsScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun QuickDockTile(
-    icon: ImageVector,
+private fun FlatChatRow(
+    chat: ChatThread,
+    isPeerTyping: Boolean,
+    draftPrefix: String,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val palette = LocalSirajPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.background)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AvatarBadge(
+            name = chat.name,
+            colorHex = chat.avatarColorHex,
+            size = 52.dp,
+            showStatusDot = chat.isCloud,
+            statusDotColor = palette.mint,
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = chat.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (chat.verified) {
+                        Icon(
+                            imageVector = Icons.Rounded.Verified,
+                            contentDescription = "موثّق",
+                            tint = palette.mint,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = "تشفير طرفي",
+                            tint = palette.mint.copy(alpha = 0.65f),
+                            modifier = Modifier.size(11.dp),
+                        )
+                    }
+                    if (chat.muted) {
+                        Icon(
+                            imageVector = Icons.Rounded.NotificationsOff,
+                            contentDescription = "مكتوم",
+                            tint = palette.muted,
+                            modifier = Modifier.size(13.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = chat.updatedAtLabel,
+                    style = MaterialTheme.typography.labelSmall.tabular(),
+                    color = if (chat.unreadCount > 0 && !chat.muted) palette.mint else palette.muted,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    when {
+                        isPeerTyping -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                SirajTypingDots(dotSize = 4.dp)
+                                Text(
+                                    text = "يكتب الآن…",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.mint,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        chat.draftText.isNotBlank() -> {
+                            Text(
+                                text = "$draftPrefix${chat.draftText}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.mint,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        else -> {
+                            Text(
+                                text = chat.lastMessage.ifBlank { chat.handle },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+                if (chat.unreadCount > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (chat.muted) palette.elevated else palette.mint)
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (chat.unreadCount > 99) "99+" else chat.unreadCount.toString(),
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            color = if (chat.muted) palette.muted else Color(0xFF04201C),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterCapsule(
     label: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
+    selected: Boolean,
+    leadingIcon: ImageVector? = null,
+    accentTint: Color? = null,
     onClick: () -> Unit,
 ) {
     val palette = LocalSirajPalette.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = modifier,
+        shape = RoundedCornerShape(99.dp),
+        color = if (selected) palette.primary else palette.surface,
+        border = if (selected) null else BorderStroke(1.dp, palette.border),
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(palette.elevated)
-                    .border(1.dp, palette.border, RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = if (selected) palette.primaryInk else (accentTint ?: palette.muted),
+                    modifier = Modifier.size(14.dp),
+                )
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                color = if (selected) palette.primaryInk else palette.text,
             )
         }
     }

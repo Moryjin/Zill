@@ -121,6 +121,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         vm = ViewModelProvider(this)[SirajViewModel::class.java]
         handleDeepLinkIntent(intent)
+        // Permanently enforce OS-level FLAG_SECURE screenshot & recents protection across Zill
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE,
+        )
         enableEdgeToEdge()
         setContent {
             val state by vm.state.collectAsState()
@@ -140,18 +145,6 @@ class MainActivity : ComponentActivity() {
                         SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                     },
                 )
-            }
-
-            // Enforce real OS-level FLAG_SECURE screenshot & recents protection
-            LaunchedEffect(state.screenshotProtectionEnabled) {
-                if (state.screenshotProtectionEnabled) {
-                    window.setFlags(
-                        WindowManager.LayoutParams.FLAG_SECURE,
-                        WindowManager.LayoutParams.FLAG_SECURE,
-                    )
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
             }
 
             SirajTheme(

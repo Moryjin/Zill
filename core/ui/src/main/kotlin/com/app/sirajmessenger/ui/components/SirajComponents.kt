@@ -158,35 +158,35 @@ fun SirajIconTile(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
+        targetValue = if (pressed) 0.92f else 1f,
         animationSpec = SirajMotion.CrispSpring,
         label = "iconTileScale",
     )
-    Surface(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onClick()
-        },
-        interactionSource = interactionSource,
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
+            .clip(CircleShape)
+            .background(if (pressed) palette.elevated else Color.Transparent)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
             .semantics { this.contentDescription = contentDescription },
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint ?: palette.text,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint ?: palette.text,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

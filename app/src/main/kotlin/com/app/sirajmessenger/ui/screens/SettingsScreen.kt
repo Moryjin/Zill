@@ -256,12 +256,27 @@ fun SettingsScreen(
                 onCheckedChange = { vm.setNotificationsEnabled(it) },
             )
             HorizontalDivider(color = palette.border)
-            SettingsToggleRow(
-                title = "منع التقاط الشاشة",
-                subtitle = "حماية محادثاتك من لقطات الشاشة وتسجيلها",
-                checked = state.screenshotProtectionEnabled,
-                onCheckedChange = { vm.setScreenshotProtection(it) },
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "منع التقاط الشاشة",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.text,
+                    )
+                    Text(
+                        text = "مفعّل دائماً لحماية محادثاتك من اللقطات والتسجيل",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.muted,
+                    )
+                }
+                StatusChip(text = "مفعّل دائماً", mint = true)
+            }
             HorizontalDivider(color = palette.border)
             SettingsToggleRow(
                 title = "اتجاه الواجهة واللغة",

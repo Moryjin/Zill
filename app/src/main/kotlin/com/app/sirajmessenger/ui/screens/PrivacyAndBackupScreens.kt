@@ -219,7 +219,7 @@ fun PrivacyScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("الردود الساخرة ضد السكرين شوت (100 رسالة) 😏", style = MaterialTheme.typography.titleMedium, color = palette.text)
                     Text(
-                        "إذا حاول شخص التقاط لقطة شاشة أكثر من 3 مرات (Android 14+)، تنبثق له رسالة ساخرة عشوائية من أصل 100 رسالة!",
+                        "حماية منع التقاط الشاشة مفعّلة دائماً على مستوى النظام (FLAG_SECURE). ويمكنك أيضاً معاينة الردود الساخرة الجاهزة أدناه.",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.muted,
                     )

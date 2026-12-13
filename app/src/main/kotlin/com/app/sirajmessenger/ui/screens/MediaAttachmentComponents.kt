@@ -8,14 +8,16 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,12 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
@@ -48,13 +49,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
@@ -64,13 +69,28 @@ import com.app.sirajmessenger.data.model.MediaAttachment
 import com.app.sirajmessenger.data.model.MediaAttachmentType
 import com.app.sirajmessenger.data.model.SirajMediaWireCodec
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
+import com.app.sirajmessenger.ui.theme.tabular
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URL
+import java.util.Locale
+
+private fun formatDurationSec(totalSec: Int): String {
+    val safe = totalSec.coerceAtLeast(0)
+    val mins = safe / 60
+    val secs = safe % 60
+    return String.format(Locale.US, "%d:%02d", mins, secs)
+}
+
+private fun formatPlaybackSpeed(speed: Float): String = when {
+    speed >= 1.9f -> "2x"
+    speed >= 1.4f -> "1.5x"
+    else -> "1x"
+}
 
 /**
- * Milestone 7: Inline Media / Voice Note / File attachment card rendered alongside message bubbles.
+ * Inline Media / Interactive Voice Note / File attachment card rendered alongside message bubbles.
  */
 @Composable
 fun MessageAttachmentCard(
@@ -80,10 +100,14 @@ fun MessageAttachmentCard(
     playbackState: VoicePlaybackState,
     onToggleVoice: (String, String) -> Unit,
     onOpenImage: (MediaAttachment) -> Unit,
+    onSeekVoice: (String, Float) -> Unit = { _, _ -> },
+    onCycleSpeed: () -> Unit = {},
 ) {
     val palette = LocalSirajPalette.current
     val context = LocalContext.current
-    val isThisPlaying = playbackState.activeMessageId == messageId && playbackState.isPlaying
+    val haptic = LocalHapticFeedback.current
+    val isThisActive = playbackState.activeMessageId == messageId
+    val isThisPlaying = isThisActive && playbackState.isPlaying
 
     Row(
         modifier = Modifier
@@ -92,7 +116,7 @@ fun MessageAttachmentCard(
         horizontalArrangement = if (fromMe) Arrangement.End else Arrangement.Start,
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             color = if (fromMe) palette.myBubble else palette.theirBubble,
             border = BorderStroke(1.dp, if (fromMe) palette.myBubbleBorder else palette.border),
             modifier = Modifier.fillMaxWidth(0.75f),
@@ -117,15 +141,15 @@ fun MessageAttachmentCard(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(170.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
+                                    .height(176.dp)
+                                    .clip(RoundedCornerShape(13.dp)),
                             )
                         } else {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(110.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(13.dp))
                                     .background(palette.surface),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -146,7 +170,7 @@ fun MessageAttachmentCard(
                         }
                         Text(
                             "${attachment.fileName} · ${SirajMediaWireCodec.formatBytes(attachment.sizeBytes)}",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.tabular(),
                             color = if (fromMe) palette.myBubbleText.copy(alpha = 0.8f) else palette.muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -156,7 +180,14 @@ fun MessageAttachmentCard(
 
                 MediaAttachmentType.AUDIO -> {
                     val playableSource = attachment.localPath ?: attachment.remoteUrl
-                    val bars = attachment.waveform.ifEmpty { listOf(22, 45, 70, 38, 82, 55, 40, 66, 30, 52, 74, 36) }
+                    val bars = remember(attachment.waveform) {
+                        attachment.waveform.ifEmpty {
+                            listOf(24, 48, 72, 36, 84, 58, 42, 68, 32, 54, 78, 40, 62, 46, 30, 52)
+                        }
+                    }
+                    val activeProgress = if (isThisActive) playbackState.progress.coerceIn(0f, 1f) else 0f
+                    val elapsedSec = (attachment.durationSec * activeProgress).toInt()
+
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -166,6 +197,7 @@ fun MessageAttachmentCard(
                             Surface(
                                 onClick = {
                                     if (!playableSource.isNullOrBlank()) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onToggleVoice(messageId, playableSource)
                                     }
                                 },
@@ -176,42 +208,109 @@ fun MessageAttachmentCard(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = if (isThisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                        contentDescription = if (isThisPlaying) "إيقاف" else "تشغيل",
+                                        contentDescription = if (isThisPlaying) "إيقاف الصوت" else "تشغيل الصوت",
                                         tint = if (fromMe) Color(0xFF04201C) else palette.primaryInk,
                                     )
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                // Interactive LTR waveform supporting tap-to-seek and horizontal scrubbing
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(24.dp),
+                                        .height(26.dp)
+                                        .pointerInput(messageId, isThisActive, playableSource) {
+                                            detectTapGestures { offset ->
+                                                val fraction = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                if (isThisActive) {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    onSeekVoice(messageId, fraction)
+                                                } else if (!playableSource.isNullOrBlank()) {
+                                                    onToggleVoice(messageId, playableSource)
+                                                }
+                                            }
+                                        }
+                                        .pointerInput(messageId, isThisActive) {
+                                            detectHorizontalDragGestures { change, _ ->
+                                                if (isThisActive) {
+                                                    change.consume()
+                                                    val fraction = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                    onSeekVoice(messageId, fraction)
+                                                }
+                                            }
+                                        },
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     bars.forEachIndexed { idx, amp ->
                                         val barFraction = (idx + 1).toFloat() / bars.size.toFloat()
-                                        val filled = isThisPlaying && barFraction <= playbackState.progress
+                                        val filled = isThisActive && barFraction <= activeProgress
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .height(((amp.coerceIn(15, 100) / 100f) * 22f).dp)
+                                                .height(((amp.coerceIn(16, 100) / 100f) * 24f).dp)
                                                 .clip(RoundedCornerShape(3.dp))
                                                 .background(
                                                     when {
                                                         filled -> palette.mint
-                                                        fromMe -> palette.myBubbleText.copy(alpha = 0.55f)
-                                                        else -> palette.muted.copy(alpha = 0.5f)
+                                                        fromMe -> palette.myBubbleText.copy(alpha = 0.45f)
+                                                        else -> palette.muted.copy(alpha = 0.45f)
                                                     },
                                                 ),
                                         )
                                     }
                                 }
-                                Text(
-                                    text = "رسالة صوتية · ${attachment.durationSec} ثانية",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (fromMe) palette.myBubbleText.copy(alpha = 0.78f) else palette.muted,
-                                )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = if (isThisActive) {
+                                            "${formatDurationSec(elapsedSec)} / ${formatDurationSec(attachment.durationSec)}"
+                                        } else {
+                                            formatDurationSec(attachment.durationSec)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall.tabular(),
+                                        color = if (fromMe) palette.myBubbleText.copy(alpha = 0.78f) else palette.muted,
+                                    )
+                                    Surface(
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onCycleSpeed()
+                                        },
+                                        shape = RoundedCornerShape(99.dp),
+                                        color = if (isThisActive && playbackState.speed > 1.0f) {
+                                            palette.mintSoft
+                                        } else {
+                                            palette.background.copy(alpha = 0.4f)
+                                        },
+                                        border = BorderStroke(
+                                            0.5.dp,
+                                            if (isThisActive && playbackState.speed > 1.0f) palette.mint.copy(alpha = 0.5f) else palette.border,
+                                        ),
+                                    ) {
+                                        Text(
+                                            text = formatPlaybackSpeed(playbackState.speed),
+                                            style = MaterialTheme.typography.labelSmall.tabular(),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isThisActive && playbackState.speed > 1.0f) {
+                                                palette.mint
+                                            } else if (fromMe) {
+                                                palette.myBubbleText
+                                            } else {
+                                                palette.text
+                                            },
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -241,7 +340,7 @@ fun MessageAttachmentCard(
                             )
                             Text(
                                 "${attachment.mimeType} · ${SirajMediaWireCodec.formatBytes(attachment.sizeBytes)}",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall.tabular(),
                                 color = if (fromMe) palette.myBubbleText.copy(alpha = 0.75f) else palette.muted,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -261,7 +360,7 @@ fun MessageAttachmentCard(
 }
 
 /**
- * Live Voice Recording Bar displayed above the composer while capturing M4A audio.
+ * Clean matte Voice Recording Bar replacing the composer in the thumb zone while capturing M4A audio.
  */
 @Composable
 fun VoiceRecordingLiveBar(
@@ -271,55 +370,79 @@ fun VoiceRecordingLiveBar(
 ) {
     val palette = LocalSirajPalette.current
     Surface(
-        color = palette.dangerSoft,
-        border = BorderStroke(1.dp, palette.danger.copy(alpha = 0.45f)),
-        shape = RoundedCornerShape(16.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.danger.copy(alpha = 0.4f)),
+        shape = RoundedCornerShape(24.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = palette.danger)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "جارٍ التسجيل الصوتي… ${recording.elapsedSeconds}ث",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = palette.danger,
-                )
+            IconButton(onClick = onCancel, modifier = Modifier.size(38.dp)) {
+                Icon(Icons.Rounded.Delete, contentDescription = "إلغاء التسجيل", tint = palette.danger)
+            }
+            Box(
+                modifier = Modifier
+                    .size(9.dp)
+                    .clip(CircleShape)
+                    .background(palette.danger),
+            )
+            Text(
+                text = formatDurationSec(recording.elapsedSeconds),
+                style = MaterialTheme.typography.labelLarge.tabular(),
+                fontWeight = FontWeight.SemiBold,
+                color = palette.text,
+            )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(14.dp),
+                        .weight(1f)
+                        .height(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    recording.liveWaveform.takeLast(18).forEach { amp ->
-                        Box(
-                            modifier = Modifier
-                                .width(4.dp)
-                                .height(((amp.coerceIn(15, 100) / 100f) * 14f).dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(palette.danger),
-                        )
+                    val live = recording.liveWaveform.takeLast(20)
+                    if (live.isEmpty()) {
+                        repeat(12) {
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(palette.danger.copy(alpha = 0.5f)),
+                            )
+                        }
+                    } else {
+                        live.forEach { amp ->
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(((amp.coerceIn(15, 100) / 100f) * 18f).dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(palette.danger),
+                            )
+                        }
                     }
                 }
-            }
-            IconButton(onClick = onCancel) {
-                Icon(Icons.Rounded.Delete, contentDescription = "إلغاء التسجيل", tint = palette.muted)
             }
             Surface(
                 onClick = onSendVoice,
                 shape = CircleShape,
-                color = palette.primary,
+                color = palette.mint,
                 modifier = Modifier.size(40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "إرسال الصوت", tint = palette.primaryInk, modifier = Modifier.size(18.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Send,
+                        contentDescription = "إرسال الرسالة الصوتية",
+                        tint = Color(0xFF04201C),
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }
@@ -327,7 +450,7 @@ fun VoiceRecordingLiveBar(
 }
 
 /**
- * Full-Screen Image Viewer Dialog (Milestone 7).
+ * Full-Screen Image Viewer Dialog.
  */
 @Composable
 fun FullScreenImageViewerDialog(
@@ -380,7 +503,7 @@ fun FullScreenImageViewerDialog(
             Text(
                 "${attachment.fileName} · ${SirajMediaWireCodec.formatBytes(attachment.sizeBytes)}",
                 color = Color.White.copy(alpha = 0.85f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabular(),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(20.dp),
