@@ -69,6 +69,7 @@ import com.app.sirajmessenger.ui.components.LiveLanSonarRadarCanvas
 import com.app.sirajmessenger.ui.components.SirajQrShareCard
 import com.app.sirajmessenger.ui.components.SirajTopBar
 import com.app.sirajmessenger.ui.components.StatusChip
+import com.app.sirajmessenger.ui.components.sirajTextFieldColors
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import kotlinx.coroutines.launch
 
@@ -96,7 +97,7 @@ fun AddFriendScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -131,11 +132,11 @@ fun AddFriendScreen(
                     }
                     Spacer(Modifier.height(10.dp))
                     StatusChip(
-                        text = if (cloudSignedIn) "بحث مباشر في قاعدة بيانات سراج" else "إضافة محلية فورية",
+                        text = if (cloudSignedIn) "بحث مباشر في قاعدة بيانات ظل" else "إضافة محلية فورية",
                         mint = cloudSignedIn,
                     )
                     Spacer(Modifier.height(10.dp))
-                    Text("التواصل يبدأ بمعرّف سراج", style = MaterialTheme.typography.titleLarge, color = palette.text)
+                    Text("التواصل يبدأ بمعرّف ظل", style = MaterialTheme.typography.titleLarge, color = palette.text)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "اكتب معرّف صديقك أو الصق رابط دعوة siraj://add/... دون مشاركة رقم هاتفك.",
@@ -149,11 +150,12 @@ fun AddFriendScreen(
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it; error = ""; offerLocalFallback = false },
-                label = { Text("معرّف سراج أو رابط الدعوة") },
+                label = { Text("معرّف ظل أو رابط الدعوة") },
                 placeholder = { Text("@sara.ali أو siraj://add/sara") },
-                leadingIcon = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null, tint = palette.primary) },
+                leadingIcon = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null, tint = palette.mint) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                colors = sirajTextFieldColors(),
+                shape = RoundedCornerShape(15.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -247,9 +249,9 @@ fun AddFriendScreen(
             if (showQr) {
                 SirajQrShareCard(
                     value = myInviteUri,
-                    title = state.profile.name.ifBlank { "حساب سراج" },
+                    title = state.profile.name.ifBlank { "حساب ظل" },
                     subtitle = myHandle,
-                    shareMessage = "أضفني على سراج عبر المعرّف $myHandle\n$myInviteUri",
+                    shareMessage = "أضفني على ظل عبر المعرّف $myHandle\n$myInviteUri",
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -281,7 +283,7 @@ fun LanRoomScreen(
         vm.bluetoothEngine.refreshBondedPeers()
     }
 
-    val senderName = appState.profile.name.ifBlank { "مستخدم سراج" }
+    val senderName = appState.profile.name.ifBlank { "مستخدم ظل" }
     val active = room.mode != LanRoomMode.IDLE
 
     DisposableEffect(Unit) {
@@ -293,7 +295,7 @@ fun LanRoomScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .imePadding(),
     ) {
@@ -438,6 +440,7 @@ fun LanRoomScreen(
                             onValueChange = { btCodeInput = it.uppercase() },
                             label = { Text("رمز غرفة المضيف (مثل SIRAJ-AB12)") },
                             singleLine = true,
+                            colors = sirajTextFieldColors(),
                             shape = RoundedCornerShape(13.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -535,6 +538,7 @@ fun LanRoomScreen(
                             onValueChange = { btMsgText = it },
                             placeholder = { Text("رسالة مشفّرة عبر بلوتوث…") },
                             singleLine = true,
+                            colors = sirajTextFieldColors(),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.weight(1f),
                         )
@@ -643,7 +647,7 @@ fun LanRoomScreen(
                             )
                             if (room.discoveredRooms.isEmpty()) {
                                 Text(
-                                    "يبحث سراج تلقائياً عن غرف مفتوحة على نفس شبكة Wi-Fi…",
+                                    "يبحث ظل تلقائياً عن غرف مفتوحة على نفس شبكة Wi-Fi…",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = palette.muted,
                                 )
@@ -698,6 +702,7 @@ fun LanRoomScreen(
                                 },
                                 label = { Text("عنوان IP أو رابط siraj://lan?...") },
                                 singleLine = true,
+                                colors = sirajTextFieldColors(),
                                 shape = RoundedCornerShape(13.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -706,6 +711,7 @@ fun LanRoomScreen(
                                 onValueChange = { codeInput = it.uppercase() },
                                 label = { Text("رمز الغرفة (مثل SIRAJ-AB12)") },
                                 singleLine = true,
+                                colors = sirajTextFieldColors(),
                                 shape = RoundedCornerShape(13.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -752,9 +758,9 @@ fun LanRoomScreen(
                     val uri = QrCodeUtils.buildLanInviteUri(room.hostIp, room.port, room.roomCode)
                     SirajQrShareCard(
                         value = uri,
-                        title = "دعوة غرفة سراج المحلية",
+                        title = "دعوة غرفة ظل المحلية",
                         subtitle = "${room.hostIp}:${room.port} · ${room.roomCode}",
-                        shareMessage = "انضم لغرفة سراج المحلية:\n$uri",
+                        shareMessage = "انضم لغرفة ظل المحلية:\n$uri",
                         qrSize = 136.dp,
                     )
                 }
@@ -809,6 +815,7 @@ fun LanRoomScreen(
                         onValueChange = { msgText = it },
                         placeholder = { Text("رسالة داخل الغرفة…") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.weight(1f),
                     )

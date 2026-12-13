@@ -90,7 +90,9 @@ import com.app.sirajmessenger.data.model.SirajAccentPreset
 import com.app.sirajmessenger.data.model.SocialStory
 import com.app.sirajmessenger.ui.components.AvatarBadge
 import com.app.sirajmessenger.ui.components.LanternEmptyCard
+import com.app.sirajmessenger.ui.components.SirajBottomSheetContainer
 import com.app.sirajmessenger.ui.components.StatusChip
+import com.app.sirajmessenger.ui.components.sirajTextFieldColors
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 
 
@@ -141,9 +143,9 @@ fun CommunityScreen(vm: SirajViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -247,6 +249,7 @@ fun CommunityScreen(vm: SirajViewModel) {
                         placeholder = { Text("شارك فكرة أو تحديثاً جديداً…") },
                         minLines = 2,
                         maxLines = 5,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -446,19 +449,14 @@ fun CommunityScreen(vm: SirajViewModel) {
     if (showStoryComposer) {
         val storyPalette = listOf(0xFF1E3A8AL, 0xFF0F766EL, 0xFF7C2D12L, 0xFF581C87L)
         ModalBottomSheet(onDismissRequest = { showStoryComposer = false }, containerColor = palette.surface) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 18.dp)
-                    .padding(bottom = 26.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+            SirajBottomSheetContainer {
                 Text("نشر قصة جديدة (تختفي خلال 24 ساعة)", style = MaterialTheme.typography.titleLarge, color = palette.text)
                 OutlinedTextField(
                     value = storyDraft,
                     onValueChange = { storyDraft = it.take(300) },
                     placeholder = { Text("اكتب حالتك أو لحظتك اليوم…") },
                     minLines = 3,
+                    colors = sirajTextFieldColors(),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -533,13 +531,7 @@ fun CommunityScreen(vm: SirajViewModel) {
     activeCommentsPost?.let { selected ->
         val freshPost = state.posts.find { it.id == selected.id } ?: selected
         ModalBottomSheet(onDismissRequest = { activeCommentsPost = null }, containerColor = palette.surface) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 18.dp)
-                    .padding(bottom = 26.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            SirajBottomSheetContainer {
                 Text("التعليقات (${freshPost.comments.size})", style = MaterialTheme.typography.titleLarge, color = palette.text)
                 if (freshPost.comments.isEmpty()) {
                     Text("لا توجد تعليقات بعد — كن أول من يعلّق.", style = MaterialTheme.typography.bodySmall, color = palette.muted)
@@ -559,6 +551,7 @@ fun CommunityScreen(vm: SirajViewModel) {
                         onValueChange = { commentDraft = it },
                         placeholder = { Text("اكتب تعليقك…") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f),
                     )

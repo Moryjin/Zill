@@ -73,6 +73,7 @@ import com.app.sirajmessenger.ui.components.LanternEmptyCard
 import com.app.sirajmessenger.ui.components.SirajQrShareCard
 import com.app.sirajmessenger.ui.components.SirajTopBar
 import com.app.sirajmessenger.ui.components.StatusChip
+import com.app.sirajmessenger.ui.components.sirajTextFieldColors
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -101,7 +102,7 @@ fun PrivacyScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -116,16 +117,16 @@ fun PrivacyScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = palette.nightCard,
-                border = BorderStroke(1.dp, palette.border),
+                shape = RoundedCornerShape(20.dp),
+                color = palette.surface,
+                border = BorderStroke(1.dp, palette.vaultAccent.copy(alpha = 0.42f)),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     StatusChip(text = if (configured) "القفل مفعّل" else "غير مفعّل", mint = configured)
                     Spacer(Modifier.height(10.dp))
-                    Text("قفل المساحة الخاصة", style = MaterialTheme.typography.titleLarge, color = palette.nightText)
-                    Spacer(Modifier.height(6.dp))
+                    Text("قفل الخزينة الخاصة", style = MaterialTheme.typography.titleLarge, color = palette.text)
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8); pinFeedback = "" },
@@ -133,6 +134,7 @@ fun PrivacyScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -142,13 +144,13 @@ fun PrivacyScreen(
                             onClick = {
                                 pinFeedback = if (vm.saveVaultPin(pin)) {
                                     pin = ""
-                                    "تم حفظ رمز القفل وحماية المساحة الخاصة بنجاح."
+                                    "تم حفظ رمز القفل وحماية الخزينة الخاصة بنجاح."
                                 } else {
                                     "أدخل رمزاً رقمياً من 4 إلى 8 أرقام."
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.primaryInk),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.vaultAccent, contentColor = androidx.compose.ui.graphics.Color.White),
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(if (configured) "تحديث الرمز" else "تفعيل القفل")
@@ -156,9 +158,9 @@ fun PrivacyScreen(
                         OutlinedButton(
                             onClick = onOpenVault,
                             shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, palette.border),
+                            border = BorderStroke(1.dp, palette.vaultAccent.copy(alpha = 0.5f)),
                         ) {
-                            Text("فتح المخفية", color = palette.nightText)
+                            Text("فتح الخزينة", color = palette.vaultAccent)
                         }
                     }
                     if (pinFeedback.isNotBlank()) {
@@ -247,6 +249,7 @@ fun PrivacyScreen(
                         onValueChange = { blockInput = it },
                         placeholder = { Text("@username") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(13.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -293,6 +296,7 @@ fun PrivacyScreen(
                         onValueChange = { reportHandle = it; reportFeedback = "" },
                         placeholder = { Text("معرّف الحساب @username") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(13.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -301,6 +305,7 @@ fun PrivacyScreen(
                         onValueChange = { reportReason = it; reportFeedback = "" },
                         placeholder = { Text("سبب البلاغ وتفاصيله") },
                         minLines = 2,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(13.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -394,7 +399,7 @@ fun DataBackupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -456,6 +461,7 @@ fun DataBackupScreen(
                 label = { Text("كلمة مرور حماية النسخة (اختياري · 6 أحرف فأكثر)") },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true,
+                colors = sirajTextFieldColors(),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -464,7 +470,7 @@ fun DataBackupScreen(
                 onClick = {
                     val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     val suffix = if (backupPassphrase.trim().length >= 6) "encrypted" else "backup"
-                    exportLauncher.launch("siraj-$suffix-$stamp.json")
+                    exportLauncher.launch("zill-$suffix-$stamp.json")
                 },
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.primaryInk),
@@ -503,10 +509,10 @@ fun DataBackupScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("خادم المزامنة السحابية", style = MaterialTheme.typography.titleMedium, color = palette.text)
-                        StatusChip(text = if (vm.cloud.isCustomEndpoint()) "خادم مخصص" else "سحابة سراج", mint = true)
+                        StatusChip(text = if (vm.cloud.isCustomEndpoint()) "خادم مخصص" else "سحابة ظل", mint = true)
                     }
                     Text(
-                        if (vm.cloud.isCustomEndpoint()) vm.cloud.activeEndpoint().first else "متصل بسحابة سراج الافتراضية",
+                        if (vm.cloud.isCustomEndpoint()) vm.cloud.activeEndpoint().first else "متصل بسحابة ظل الافتراضية",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.muted,
                     )
@@ -516,6 +522,7 @@ fun DataBackupScreen(
                             onValueChange = { customUrl = it },
                             label = { Text("رابط الخادم الخاص") },
                             singleLine = true,
+                            colors = sirajTextFieldColors(),
                             shape = RoundedCornerShape(13.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -525,6 +532,7 @@ fun DataBackupScreen(
                             label = { Text("مفتاح الوصول") },
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
+                            colors = sirajTextFieldColors(),
                             shape = RoundedCornerShape(13.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -550,7 +558,7 @@ fun DataBackupScreen(
                                     vm.resetSupabaseToDefault()
                                     customUrl = vm.cloud.activeEndpoint().first
                                     showCloudOverride = false
-                                    feedback = "تمت العودة إلى سحابة سراج الافتراضية."
+                                    feedback = "تمت العودة إلى سحابة ظل الافتراضية."
                                 },
                                 shape = RoundedCornerShape(12.dp),
                             ) {
@@ -655,20 +663,21 @@ fun DataBackupScreen(
                         Text("المسح المحلي الشامل (وضع الطوارئ)", style = MaterialTheme.typography.titleMedium, color = palette.danger)
                     }
                     Text(
-                        "يمسح جميع المحادثات ورمز الخزينة وجلسة الحساب من هذا الجهاز نهائياً. للتأكيد اكتب: امسح سراج",
+                        "يمسح جميع المحادثات ورمز الخزينة وجلسة الحساب من هذا الجهاز نهائياً. للتأكيد اكتب: امسح ظل",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.text,
                     )
                     OutlinedTextField(
                         value = wipePhrase,
                         onValueChange = { wipePhrase = it },
-                        placeholder = { Text("امسح سراج") },
+                        placeholder = { Text("امسح ظل") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(13.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Button(
-                        enabled = wipePhrase.trim() == "امسح سراج",
+                        enabled = wipePhrase.trim() == "امسح ظل",
                         onClick = { vm.deleteAccountAndWipe(onWiped) },
                         shape = RoundedCornerShape(13.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = palette.danger),
