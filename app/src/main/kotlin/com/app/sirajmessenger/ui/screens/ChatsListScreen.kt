@@ -211,7 +211,7 @@ fun ChatsScreen(
                             }
                             if (state.profile.sirajId.isNotBlank()) {
                                 Text(
-                                    text = "@${state.profile.sirajId}",
+                                    text = "\u2066@${state.profile.sirajId}\u2069",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.muted,
                                 )
