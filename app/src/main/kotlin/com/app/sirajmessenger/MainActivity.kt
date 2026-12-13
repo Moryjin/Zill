@@ -82,6 +82,7 @@ import com.app.sirajmessenger.ui.screens.VaultScreen
 import com.app.sirajmessenger.ui.screens.WelcomeScreen
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import com.app.sirajmessenger.ui.theme.SirajTheme
+import com.app.sirajmessenger.ui.theme.normalizedForZill
 
 class MainActivity : ComponentActivity() {
     private lateinit var vm: SirajViewModel
@@ -123,8 +124,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val state by vm.state.collectAsState()
-            val isDark = state.themeMode != AppThemeMode.LIGHT &&
-                state.themeMode != AppThemeMode.LIQUID_GLASS_LIGHT
+            val isDark = state.themeMode.normalizedForZill() != AppThemeMode.LIGHT
             val isRtl = state.language == AppLanguage.ARABIC
 
             LaunchedEffect(isDark) {
@@ -217,7 +217,7 @@ private fun SirajAppRoot(vm: SirajViewModel) {
                     hostIp = invite.host,
                     port = invite.port,
                     roomCode = invite.code,
-                    guestName = state.profile.name.ifBlank { "ضيف سراج" },
+                    guestName = state.profile.name.ifBlank { "ضيف ظل" },
                 )
                 navController.navigate(SirajBottomTab.LAN.route)
             }

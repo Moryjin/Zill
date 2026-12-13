@@ -2,6 +2,7 @@ package com.app.sirajmessenger.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material.icons.rounded.MarkEmailUnread
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
@@ -35,11 +36,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,20 +52,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.sirajmessenger.SirajViewModel
 import com.app.sirajmessenger.data.cloud.CloudAuthResult
 import com.app.sirajmessenger.data.model.isValidSirajId
-import com.app.sirajmessenger.ui.components.LanternBrandEmblem
+import com.app.sirajmessenger.ui.components.SirajBrandEmblem
+import com.app.sirajmessenger.ui.components.SirajPrimaryButton
+import com.app.sirajmessenger.ui.components.SirajSecondaryButton
+import com.app.sirajmessenger.ui.components.SirajStatusBanner
 import com.app.sirajmessenger.ui.components.SirajTopBar
 import com.app.sirajmessenger.ui.components.StatusChip
+import com.app.sirajmessenger.ui.components.sirajTextFieldColors
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
+import com.app.sirajmessenger.ui.theme.LocalSirajStrings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -75,6 +84,7 @@ fun WelcomeScreen(
     onContinueStandalone: () -> Unit,
 ) {
     val palette = LocalSirajPalette.current
+    val strings = LocalSirajStrings.current
     var showQuickSetup by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var handle by remember { mutableStateOf("") }
@@ -82,32 +92,28 @@ fun WelcomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(palette.background, palette.surface, palette.background),
-                ),
-            )
+            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(22.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(26.dp))
-        LanternBrandEmblem(size = 86.dp)
+        Spacer(Modifier.height(22.dp))
+        SirajBrandEmblem(size = 84.dp)
         Spacer(Modifier.height(18.dp))
-        StatusChip(text = "سراج · مراسلة عربية خاصة", mint = true)
+        StatusChip(text = "${strings.appName} · ${strings.splashTagline}", mint = true)
         Spacer(Modifier.height(14.dp))
         Text(
-            text = "مساحة مراسلة عربية\nأهدأ، أسرع، ومستقلة",
+            text = "تواصل هادئ ومستقل،\nفي السحابة أو بلا إنترنت",
             style = MaterialTheme.typography.headlineLarge,
             color = palette.text,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "تواصل مع أصدقائك بسلاسة وهدوء — مراسلة فورية، غرف قريبة بدون إنترنت، ومساحة خاصة مقفلة لخصوصيتك.",
+            text = "تشفير طرفي للمحادثات، غرف قريبة عبر الشبكة المحلية والبلوتوث دون إنترنت، وخزينة خاصة مقفلة برمز سري.",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
             textAlign = TextAlign.Center,
@@ -116,38 +122,24 @@ fun WelcomeScreen(
         Spacer(Modifier.height(24.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            listOf(
-                Triple(Icons.Rounded.CloudDone, "حساب سحابي وتأكيد برمز البريد", "سجّل ببريدك الإلكتروني واستمتع بمراسلة فورية ومكالمات آمنة مع أصدقائك."),
-                Triple(Icons.Rounded.WifiTethering, "مراسلة قريبة بدون إنترنت", "تواصل مباشرة مع الأجهزة القريبة عبر Wi-Fi أو البلوتوث بضغطة واحدة."),
-                Triple(Icons.Rounded.Lock, "خصوصية محلية ونسخ احتياطي مشفّر", "مساحة خاصة مقفلة برمز سري، حظر فوري، ونسخ احتياطي آمن لبياناتك."),
-            ).forEach { (icon, title, sub) ->
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = palette.surface,
-                    border = BorderStroke(1.dp, palette.border),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(13.dp))
-                                .background(palette.primarySoft),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(icon, contentDescription = null, tint = palette.primary, modifier = Modifier.size(20.dp))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(title, style = MaterialTheme.typography.titleMedium, color = palette.text)
-                            Text(sub, style = MaterialTheme.typography.bodySmall, color = palette.muted)
-                        }
-                    }
-                }
-            }
+            WelcomePillarRow(
+                icon = Icons.Rounded.Shield,
+                iconTint = palette.mint,
+                title = "تشفير طرفي وهوية مستقلة",
+                subtitle = "حساب بالبريد الإلكتروني دون رقم هاتف، مع أرقام أمان قابلة للتحقق ومكالمات مشفّرة.",
+            )
+            WelcomePillarRow(
+                icon = Icons.Rounded.WifiTethering,
+                iconTint = palette.mint,
+                title = "جاهز تماماً دون إنترنت",
+                subtitle = "غرف Wi-Fi LAN وبلوتوث مشفّرة مع اكتشاف تلقائي للأجهزة القريبة منك.",
+            )
+            WelcomePillarRow(
+                icon = Icons.Rounded.Lock,
+                iconTint = palette.vaultAccent,
+                title = "خزينة خاصة معزولة",
+                subtitle = "أخفِ محادثاتك الحساسة خلف رمز قفل مستقل مع نسخ احتياطي محلي مشفّر.",
+            )
         }
 
         Spacer(Modifier.height(24.dp))
@@ -159,71 +151,88 @@ fun WelcomeScreen(
                 border = BorderStroke(1.dp, palette.border),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("إعداد سريع محلي (بدون بريد)", style = MaterialTheme.typography.titleMedium, color = palette.text)
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("إعداد سريع على الجهاز فقط", style = MaterialTheme.typography.titleMedium, color = palette.text)
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("الاسم الظاهر") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(14.dp),
-                    )
-                    OutlinedTextField(
-                        value = handle,
-                        onValueChange = { handle = it },
-                        label = { Text("معرّف إنجليزي (اختياري مثل ahmed)") },
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
                     )
-                    Button(
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        OutlinedTextField(
+                            value = handle,
+                            onValueChange = { handle = it },
+                            label = { Text("معرّف إنجليزي (اختياري مثل ahmed)") },
+                            prefix = { Text("@", color = palette.mint, fontWeight = FontWeight.Bold) },
+                            singleLine = true,
+                            colors = sirajTextFieldColors(),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    SirajPrimaryButton(
+                        text = "الدخول إلى مساحتي الآن",
                         onClick = {
                             vm.completeOnboardingStandalone(name, handle)
                             onContinueStandalone()
                         },
-                        shape = RoundedCornerShape(15.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = palette.primary,
-                            contentColor = palette.primaryInk,
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                    ) {
-                        Text("دخول إلى مساحتي الآن", style = MaterialTheme.typography.labelLarge)
-                    }
+                    )
                 }
             }
         } else {
-            Button(
+            SirajPrimaryButton(
+                text = "إنشاء حساب أو تسجيل الدخول بالبريد",
+                icon = Icons.Rounded.MarkEmailRead,
                 onClick = onGoAccount,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.primary,
-                    contentColor = palette.primaryInk,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-            ) {
-                Icon(Icons.Rounded.MarkEmailRead, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("إنشاء حساب بالبريد الإلكتروني", style = MaterialTheme.typography.titleMedium)
-            }
+            )
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(
+            SirajSecondaryButton(
+                text = "الاستخدام المستقل على جهازي فقط",
                 onClick = { showQuickSetup = true },
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, palette.border),
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun WelcomePillarRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+) {
+    val palette = LocalSirajPalette.current
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(palette.elevated)
+                    .border(1.dp, palette.border, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
             ) {
-                Text("الاستخدام المستقل على جهازي فقط", color = palette.text, style = MaterialTheme.typography.labelLarge)
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = palette.text)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.muted)
             }
         }
-        Spacer(Modifier.height(18.dp))
     }
 }
 
@@ -260,17 +269,12 @@ fun AccountScreen(
         }
     }
 
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = palette.primary,
-        unfocusedBorderColor = palette.border,
-        focusedTextColor = palette.text,
-        unfocusedTextColor = palette.text,
-    )
+    val fieldColors = sirajTextFieldColors()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -295,47 +299,48 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = palette.nightCard,
+                shape = RoundedCornerShape(20.dp),
+                color = palette.surface,
                 border = BorderStroke(1.dp, palette.border),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.padding(22.dp),
+                    modifier = Modifier.padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(17.dp))
-                            .background(palette.primarySoft),
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(palette.elevated)
+                            .border(1.dp, palette.border, RoundedCornerShape(15.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = if (verifyStep) Icons.Rounded.MarkEmailUnread else Icons.Rounded.CloudDone,
+                            imageVector = if (verifyStep) Icons.Rounded.MarkEmailUnread else Icons.Rounded.Shield,
                             contentDescription = null,
-                            tint = palette.primary,
-                            modifier = Modifier.size(28.dp),
+                            tint = palette.mint,
+                            modifier = Modifier.size(26.dp),
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    StatusChip(text = "حساب سحابي آمن · تأكيد بالبريد", mint = true)
+                    StatusChip(text = "حساب سحابي · بدون رقم هاتف", mint = true)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = if (verifyStep) "أدخل رمز التأكيد المرسل لبريدك" else "حساب سراج بالبريد الإلكتروني",
+                        text = if (verifyStep) "أدخل رمز التأكيد المرسل لبريدك" else "حساب ظل بالبريد الإلكتروني",
                         style = MaterialTheme.typography.titleLarge,
-                        color = palette.nightText,
+                        color = palette.text,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = if (verifyStep) {
-                            "أرسلنا رسالة تأكيد إلى ${email.trim().lowercase()}. أدخل الرمز الرقمي إن ظهر في الرسالة، أو اضغط رابط التفعيل داخل بريدك ثم اضغط «أكّدت بريدي عبر الرابط»."
+                            "أرسلنا رسالة تأكيد إلى ${email.trim().lowercase()}. أدخل الرمز الرقمي إن ظهر في الرسالة، أو اضغط رابط التفعيل داخل بريدك ثم اختر «أكّدت بريدي عبر الرابط»."
                         } else {
-                            "افتح حسابك وتلقّ التأكيد عبر البريد الإلكتروني لتتراسل فوراً مع أصدقائك عبر الإنترنت — بدون الحاجة لرقم هاتف."
+                            "سجّل ببريدك الإلكتروني للمزامنة والمراسلة الفورية المشفّرة عبر الإنترنت دون مشاركة رقم هاتفك."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.nightMuted,
+                        color = palette.muted,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -343,9 +348,9 @@ fun AccountScreen(
 
             if (isSignedIn && !verifyStep) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = palette.surface,
-                    border = BorderStroke(1.dp, palette.mint),
+                    border = BorderStroke(1.dp, palette.mint.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -364,7 +369,7 @@ fun AccountScreen(
                         }
                         OutlinedButton(
                             onClick = { vm.signOutCloud() },
-                            border = BorderStroke(1.dp, palette.danger),
+                            border = BorderStroke(1.dp, palette.danger.copy(alpha = 0.6f)),
                             shape = RoundedCornerShape(12.dp),
                         ) {
                             Text("خروج", color = palette.danger, style = MaterialTheme.typography.labelMedium)
@@ -382,34 +387,36 @@ fun AccountScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("رمز التأكيد (6 – 8 أرقام)", style = MaterialTheme.typography.labelLarge, color = palette.text)
-                        OutlinedTextField(
-                            value = otpCode,
-                            onValueChange = {
-                                otpCode = it.filter { ch -> ch.isDigit() }.take(8)
-                                errorMsg = ""
-                            },
-                            placeholder = {
-                                Text(
-                                    "000000",
-                                    modifier = Modifier.fillMaxWidth(),
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            OutlinedTextField(
+                                value = otpCode,
+                                onValueChange = {
+                                    otpCode = it.filter { ch -> ch.isDigit() }.take(8)
+                                    errorMsg = ""
+                                },
+                                placeholder = {
+                                    Text(
+                                        "000000",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                },
+                                textStyle = MaterialTheme.typography.headlineMedium.copy(
                                     textAlign = TextAlign.Center,
-                                )
-                            },
-                            textStyle = MaterialTheme.typography.headlineMedium.copy(
-                                textAlign = TextAlign.Center,
-                                letterSpacing = 8.sp,
-                            ),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            colors = fieldColors,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                                    letterSpacing = 8.sp,
+                                ),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true,
+                                colors = fieldColors,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                         if (infoMsg.isNotBlank()) {
-                            Text(infoMsg, color = palette.mint, style = MaterialTheme.typography.bodySmall)
+                            SirajStatusBanner(message = infoMsg, isError = false)
                         }
                         if (errorMsg.isNotBlank()) {
-                            Text(errorMsg, color = palette.danger, style = MaterialTheme.typography.bodySmall)
+                            SirajStatusBanner(message = errorMsg, isError = true)
                         }
                         Button(
                             enabled = !busy && otpCode.length >= 6,
@@ -440,7 +447,7 @@ fun AccountScreen(
                                     busy = false
                                 }
                             },
-                            shape = RoundedCornerShape(15.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = palette.primary,
                                 contentColor = palette.primaryInk,
@@ -480,15 +487,15 @@ fun AccountScreen(
                                                 onSignedIn()
                                             }
                                             is CloudAuthResult.NeedsVerification -> {
-                                                errorMsg = "لم يُؤكَّد البريد بعد — افتح رسالة سراج في بريدك واضغط رابط التأكيد أولاً ثم حاول مجدداً."
+                                                errorMsg = "لم يُؤكَّد البريد بعد — افتح رسالة ظل في بريدك واضغط رابط التأكيد أولاً ثم حاول مجدداً."
                                             }
                                             is CloudAuthResult.Error -> errorMsg = res.message
                                         }
                                         busy = false
                                     }
                                 },
-                                border = BorderStroke(1.dp, palette.mint),
-                                shape = RoundedCornerShape(15.dp),
+                                border = BorderStroke(1.dp, palette.mint.copy(alpha = 0.6f)),
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(50.dp),
@@ -501,7 +508,7 @@ fun AccountScreen(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    "أكّدت بريدي عبر الرابط في الرسالة — دخول الآن",
+                                    "أكّدت بريدي عبر الرابط — دخول الآن",
                                     color = palette.mint,
                                     style = MaterialTheme.typography.labelLarge,
                                 )
@@ -528,7 +535,7 @@ fun AccountScreen(
                         ) {
                             Text(
                                 text = if (cooldown > 0) "إعادة الإرسال بعد $cooldown ثانية" else "إعادة إرسال رمز التأكيد",
-                                color = if (cooldown > 0) palette.muted else palette.primary,
+                                color = if (cooldown > 0) palette.muted else palette.mint,
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
@@ -538,8 +545,9 @@ fun AccountScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(palette.elevated)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -548,8 +556,8 @@ fun AccountScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) palette.surface else androidx.compose.ui.graphics.Color.Transparent)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(if (active) palette.elevated else Color.Transparent)
                                 .clickable {
                                     createMode = isCreate
                                     errorMsg = ""
@@ -584,16 +592,18 @@ fun AccountScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            OutlinedTextField(
-                                value = sirajId,
-                                onValueChange = { sirajId = it.lowercase().filter { c -> c.isLetterOrDigit() || c in "._-" }; errorMsg = "" },
-                                label = { Text("معرّف سراج الإنجليزي (مثل ahmed.ly)") },
-                                prefix = { Text("@", color = palette.primary, fontWeight = FontWeight.Bold) },
-                                singleLine = true,
-                                colors = fieldColors,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                OutlinedTextField(
+                                    value = sirajId,
+                                    onValueChange = { sirajId = it.lowercase().filter { c -> c.isLetterOrDigit() || c in "._-" }; errorMsg = "" },
+                                    label = { Text("معرّف ظل الإنجليزي (مثل ahmed.ly)") },
+                                    prefix = { Text("@", color = palette.mint, fontWeight = FontWeight.Bold) },
+                                    singleLine = true,
+                                    colors = fieldColors,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf(false to "بكلمة المرور", true to "برمز عبر البريد (OTP)").forEach { (otpOpt, lbl) ->
@@ -601,14 +611,14 @@ fun AccountScreen(
                                     Surface(
                                         onClick = { useOtpLogin = otpOpt; errorMsg = "" },
                                         shape = RoundedCornerShape(12.dp),
-                                        color = if (active) palette.primarySoft else palette.elevated,
-                                        border = BorderStroke(1.dp, if (active) palette.primary else palette.border),
+                                        color = if (active) palette.elevated else palette.background,
+                                        border = BorderStroke(1.dp, if (active) palette.mint else palette.border),
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
                                             text = lbl,
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = if (active) palette.primary else palette.muted,
+                                            color = if (active) palette.text else palette.muted,
                                             textAlign = TextAlign.Center,
                                             modifier = Modifier.padding(vertical = 10.dp),
                                         )
@@ -642,10 +652,10 @@ fun AccountScreen(
                         }
 
                         if (errorMsg.isNotBlank()) {
-                            Text(errorMsg, color = palette.danger, style = MaterialTheme.typography.bodySmall)
+                            SirajStatusBanner(message = errorMsg, isError = true)
                         }
                         if (infoMsg.isNotBlank()) {
-                            Text(infoMsg, color = palette.mint, style = MaterialTheme.typography.bodySmall)
+                            SirajStatusBanner(message = infoMsg, isError = false)
                         }
 
                         Button(
@@ -710,7 +720,7 @@ fun AccountScreen(
                                     busy = false
                                 }
                             },
-                            shape = RoundedCornerShape(15.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = palette.primary,
                                 contentColor = palette.primaryInk,
@@ -758,7 +768,7 @@ fun AccountScreen(
                             ) {
                                 Text(
                                     "نسيت كلمة المرور؟ استعادة عبر البريد",
-                                    color = palette.primary,
+                                    color = palette.mint,
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
