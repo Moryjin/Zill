@@ -1,9 +1,6 @@
 package com.app.sirajmessenger.ui.screens
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,76 +9,41 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Forward
-import androidx.compose.material.icons.automirrored.rounded.Reply
 import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Videocam
-import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -94,48 +56,34 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.app.sirajmessenger.SirajViewModel
 import com.app.sirajmessenger.data.model.CallType
 import com.app.sirajmessenger.data.model.ChatMessage
-import com.app.sirajmessenger.data.model.ChatThread
 import com.app.sirajmessenger.data.model.MediaAttachment
 import com.app.sirajmessenger.data.model.MediaAttachmentType
 import com.app.sirajmessenger.data.model.ReplyReference
 import com.app.sirajmessenger.data.model.SafetyNumberInfo
-import com.app.sirajmessenger.data.model.SirajChatFolder
-import com.app.sirajmessenger.data.model.SirajChatFolderFilter
 import com.app.sirajmessenger.data.model.SirajSpoilerParser
 import com.app.sirajmessenger.ui.components.AvatarBadge
 import com.app.sirajmessenger.ui.components.LanternEmptyCard
 import com.app.sirajmessenger.ui.components.SirajChatComposer
 import com.app.sirajmessenger.ui.components.SirajDateDivider
 import com.app.sirajmessenger.ui.components.SirajIconTile
-import com.app.sirajmessenger.ui.components.SirajQrShareCard
-import kotlinx.coroutines.launch
 import com.app.sirajmessenger.ui.components.SirajMessageBubble
 import com.app.sirajmessenger.ui.components.SirajPinnedBanner
-import com.app.sirajmessenger.ui.components.SirajPrimaryButton
 import com.app.sirajmessenger.ui.components.SirajSearchField
-import com.app.sirajmessenger.ui.components.SirajSecondaryButton
 import com.app.sirajmessenger.ui.components.SirajStatusBanner
 import com.app.sirajmessenger.ui.components.StatusChip
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import com.app.sirajmessenger.ui.theme.LocalSirajStrings
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -224,22 +172,22 @@ fun ChatDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (palette.isLiquidGlass) androidx.compose.ui.graphics.Color.Transparent else palette.background)
+            .background(palette.background)
             .statusBarsPadding()
             .imePadding(),
     ) {
-        // Redesigned Calm Chat Header
-        Surface(
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.border),
-            modifier = Modifier.fillMaxWidth(),
+        // Matte Stealth Conversation Header
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(palette.surface),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SirajIconTile(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -249,9 +197,11 @@ fun ChatDetailScreen(
                 AvatarBadge(
                     name = chat?.name ?: strings.appName,
                     colorHex = chat?.avatarColorHex ?: 0xFF0F766EL,
-                    size = 42.dp,
+                    size = 40.dp,
+                    showStatusDot = chat?.isCloud == true,
+                    statusDotColor = palette.mint,
                 )
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -262,22 +212,29 @@ fun ChatDetailScreen(
                             color = palette.text,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (chat?.verified == true) {
-                            Icon(Icons.Rounded.Verified, contentDescription = null, tint = palette.mint, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Rounded.Verified, contentDescription = null, tint = palette.mint, modifier = Modifier.size(14.dp))
                         }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = palette.mint,
+                            modifier = Modifier.size(11.dp),
+                        )
                         Text(
                             text = if (isPeerTyping) {
                                 if (strings.tabChats == "Chats") "typing..." else "يكتب الآن..."
                             } else {
-                                chat?.handle.orEmpty()
+                                chat?.handle.orEmpty().ifBlank { "E2EE" }
                             },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = if (isPeerTyping) palette.mint else palette.muted,
                             fontWeight = if (isPeerTyping) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1,
@@ -307,7 +264,7 @@ fun ChatDetailScreen(
                 SirajIconTile(
                     icon = Icons.Rounded.Videocam,
                     contentDescription = "مكالمة فيديو",
-                    tint = palette.primary,
+                    tint = palette.text,
                     onClick = {
                         val hasAudio = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                             PackageManager.PERMISSION_GRANTED
@@ -325,13 +282,14 @@ fun ChatDetailScreen(
                 SirajIconTile(
                     icon = Icons.Rounded.Search,
                     contentDescription = strings.searchInChatPlaceholder,
-                    tint = if (showInChatSearch) palette.primary else palette.text,
+                    tint = if (showInChatSearch) palette.mint else palette.muted,
                     onClick = {
                         showInChatSearch = !showInChatSearch
                         if (!showInChatSearch) searchQuery = ""
                     },
                 )
             }
+            HorizontalDivider(color = palette.border)
         }
 
         // Expandable In-Chat Search Bar
@@ -354,13 +312,13 @@ fun ChatDetailScreen(
             }
         }
 
-        // Milestone 9: Pinned Group Announcement Banner
         val groupAnn = chat?.groupInfo?.pinnedAnnouncement.orEmpty()
         if (chat?.isGroup == true && groupAnn.isNotBlank()) {
-            SirajStatusBanner(message = "📢 إعلان المجموعة: $groupAnn")
+            Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                SirajStatusBanner(message = "إعلان المجموعة: $groupAnn")
+            }
         }
 
-        // Sticky Pinned Message Banner
         if (pinnedMessages.isNotEmpty()) {
             val activePinned = pinnedMessages[pinnedCycleIndex % pinnedMessages.size]
             SirajPinnedBanner(
@@ -370,7 +328,6 @@ fun ChatDetailScreen(
             )
         }
 
-        // Messages Stream
         if (displayedMessages.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -428,7 +385,8 @@ fun ChatDetailScreen(
             }
         }
 
-        // Milestone 7: Quick Media / Voice Action Strip + Live Voice Recorder
+        HorizontalDivider(color = palette.border)
+
         if (voiceRecording.isRecording) {
             VoiceRecordingLiveBar(
                 recording = voiceRecording,
@@ -442,79 +400,28 @@ fun ChatDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(palette.surface)
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                    .background(palette.background)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(
-                    onClick = { imagePicker.launch("image/*") },
-                    shape = RoundedCornerShape(12.dp),
-                    color = palette.elevated,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Icon(Icons.Rounded.Image, contentDescription = "إرفاق صورة", tint = palette.primary, modifier = Modifier.size(16.dp))
-                        Text("صورة", style = MaterialTheme.typography.labelSmall, color = palette.text)
+                ComposerToolChip(Icons.Rounded.Image, "صورة", palette.text) { imagePicker.launch("image/*") }
+                ComposerToolChip(Icons.Rounded.AttachFile, "ملف", palette.text) { filePicker.launch("*/*") }
+                ComposerToolChip(Icons.Rounded.Mic, "صوتية", palette.mint) {
+                    val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    if (hasMic) {
+                        vm.mediaEngine.startVoiceRecording()
+                    } else {
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     }
                 }
-                Surface(
-                    onClick = { filePicker.launch("*/*") },
-                    shape = RoundedCornerShape(12.dp),
-                    color = palette.elevated,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Icon(Icons.Rounded.AttachFile, contentDescription = "إرفاق ملف", tint = palette.primary, modifier = Modifier.size(16.dp))
-                        Text("ملف", style = MaterialTheme.typography.labelSmall, color = palette.text)
-                    }
-                }
-                Surface(
-                    onClick = {
-                        val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-                            PackageManager.PERMISSION_GRANTED
-                        if (hasMic) {
-                            vm.mediaEngine.startVoiceRecording()
-                        } else {
-                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    color = palette.elevated,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = "تسجيل صوتي", tint = palette.mint, modifier = Modifier.size(16.dp))
-                        Text("صوتية", style = MaterialTheme.typography.labelSmall, color = palette.text)
-                    }
-                }
-                Surface(
-                    onClick = { draft = SirajSpoilerParser.wrapAsSpoiler(draft) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = palette.elevated,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = "نص مخفي", tint = palette.primary, modifier = Modifier.size(16.dp))
-                        Text("مخفي ||", style = MaterialTheme.typography.labelSmall, color = palette.text)
-                    }
+                ComposerToolChip(Icons.Rounded.AutoAwesome, "مخفي ||", palette.accent) {
+                    draft = SirajSpoilerParser.wrapAsSpoiler(draft)
                 }
             }
         }
 
-        // Floating Redesigned Composer
         SirajChatComposer(
             text = draft,
             onTextChange = {
@@ -547,7 +454,6 @@ fun ChatDetailScreen(
             },
         )
     }
-
 
     selectedMsg?.let { msg ->
         ChatMessageActionsSheet(
@@ -632,5 +538,30 @@ fun ChatDetailScreen(
             chat = chat,
             onDismiss = { showGroupMgmt = false },
         )
+    }
+}
+
+@Composable
+private fun ComposerToolChip(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    val palette = LocalSirajPalette.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(11.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.border),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(15.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = palette.text)
+        }
     }
 }

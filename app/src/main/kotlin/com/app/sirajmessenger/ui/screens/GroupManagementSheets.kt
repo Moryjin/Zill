@@ -35,8 +35,10 @@ import com.app.sirajmessenger.data.model.ChatThread
 import com.app.sirajmessenger.data.model.GroupRbac
 import com.app.sirajmessenger.data.model.GroupRole
 import com.app.sirajmessenger.data.qr.QrCodeUtils
+import com.app.sirajmessenger.ui.components.SirajBottomSheetContainer
 import com.app.sirajmessenger.ui.components.SirajQrShareCard
 import com.app.sirajmessenger.ui.components.StatusChip
+import com.app.sirajmessenger.ui.components.sirajTextFieldColors
 import com.app.sirajmessenger.ui.theme.LocalSirajPalette
 import kotlinx.coroutines.launch
 
@@ -72,12 +74,13 @@ fun CreateOrJoinGroupSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("إنشاء مجموعة أو قناة سراج", style = MaterialTheme.typography.titleLarge, color = palette.text)
+            Text("إنشاء مجموعة أو قناة ظل", style = MaterialTheme.typography.titleLarge, color = palette.text)
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it; error = "" },
                 label = { Text("اسم المجموعة") },
                 singleLine = true,
+                colors = sirajTextFieldColors(),
                 shape = RoundedCornerShape(13.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -86,6 +89,7 @@ fun CreateOrJoinGroupSheet(
                 onValueChange = { desc = it },
                 label = { Text("الوصف (اختياري)") },
                 maxLines = 2,
+                colors = sirajTextFieldColors(),
                 shape = RoundedCornerShape(13.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -94,6 +98,7 @@ fun CreateOrJoinGroupSheet(
                 onValueChange = { membersRaw = it },
                 label = { Text("أعضاء أوليون (مثل @sara, @omar)") },
                 singleLine = true,
+                colors = sirajTextFieldColors(),
                 shape = RoundedCornerShape(13.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -134,6 +139,7 @@ fun CreateOrJoinGroupSheet(
                 onValueChange = { joinCode = it; error = "" },
                 placeholder = { Text("GRP-XXXXXX أو رابط الدعوة") },
                 singleLine = true,
+                colors = sirajTextFieldColors(),
                 shape = RoundedCornerShape(13.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -208,7 +214,7 @@ fun GroupManagementSheet(
                     value = inviteUri,
                     title = "دعوة المجموعة (${info.inviteCode})",
                     subtitle = if (info.isPublic) "مجموعة عامة · شارك الرمز للانضمام" else "مجموعة خاصة · بالرمز فقط",
-                    shareMessage = "انضم لمجموعة ${info.title} على سراج:\n$inviteUri",
+                    shareMessage = "انضم لمجموعة ${info.title} على ظل:\n$inviteUri",
                     qrSize = 128.dp,
                 )
             }
@@ -220,6 +226,7 @@ fun GroupManagementSheet(
                     onValueChange = { announcementInput = it },
                     placeholder = { Text("اكتب إعلاناً يظهر لجميع الأعضاء...") },
                     maxLines = 2,
+                    colors = sirajTextFieldColors(),
                     shape = RoundedCornerShape(13.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -245,6 +252,7 @@ fun GroupManagementSheet(
                         onValueChange = { newMemberInput = it },
                         placeholder = { Text("@username") },
                         singleLine = true,
+                        colors = sirajTextFieldColors(),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f),
                     )

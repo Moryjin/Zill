@@ -28,7 +28,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -90,9 +93,9 @@ fun MessageAttachmentCard(
     ) {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = if (fromMe) palette.myBubble.copy(alpha = 0.92f) else palette.elevated,
-            border = BorderStroke(1.dp, palette.border),
-            modifier = Modifier.fillMaxWidth(0.76f),
+            color = if (fromMe) palette.myBubble else palette.theirBubble,
+            border = BorderStroke(1.dp, if (fromMe) palette.myBubbleBorder else palette.border),
+            modifier = Modifier.fillMaxWidth(0.75f),
         ) {
             when (attachment.type) {
                 MediaAttachmentType.IMAGE -> {
@@ -154,60 +157,62 @@ fun MessageAttachmentCard(
                 MediaAttachmentType.AUDIO -> {
                     val playableSource = attachment.localPath ?: attachment.remoteUrl
                     val bars = attachment.waveform.ifEmpty { listOf(22, 45, 70, 38, 82, 55, 40, 66, 30, 52, 74, 36) }
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Surface(
-                            onClick = {
-                                if (!playableSource.isNullOrBlank()) {
-                                    onToggleVoice(messageId, playableSource)
-                                }
-                            },
-                            shape = CircleShape,
-                            color = if (fromMe) palette.primaryInk.copy(alpha = 0.2f) else palette.primary,
-                            modifier = Modifier.size(40.dp),
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (isThisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (isThisPlaying) "إيقاف" else "تشغيل",
-                                    tint = if (fromMe) palette.myBubbleText else palette.primaryInk,
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(24.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            Surface(
+                                onClick = {
+                                    if (!playableSource.isNullOrBlank()) {
+                                        onToggleVoice(messageId, playableSource)
+                                    }
+                                },
+                                shape = CircleShape,
+                                color = if (fromMe) palette.mint else palette.primary,
+                                modifier = Modifier.size(40.dp),
                             ) {
-                                bars.forEachIndexed { idx, amp ->
-                                    val barFraction = (idx + 1).toFloat() / bars.size.toFloat()
-                                    val filled = isThisPlaying && barFraction <= playbackState.progress
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(((amp.coerceIn(15, 100) / 100f) * 22f).dp)
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(
-                                                when {
-                                                    filled -> palette.mint
-                                                    fromMe -> palette.myBubbleText.copy(alpha = 0.72f)
-                                                    else -> palette.primary.copy(alpha = 0.55f)
-                                                },
-                                            ),
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (isThisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                        contentDescription = if (isThisPlaying) "إيقاف" else "تشغيل",
+                                        tint = if (fromMe) Color(0xFF04201C) else palette.primaryInk,
                                     )
                                 }
                             }
-                            Text(
-                                text = "رسالة صوتية · ${attachment.durationSec} ثانية",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (fromMe) palette.myBubbleText.copy(alpha = 0.8f) else palette.muted,
-                            )
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(24.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    bars.forEachIndexed { idx, amp ->
+                                        val barFraction = (idx + 1).toFloat() / bars.size.toFloat()
+                                        val filled = isThisPlaying && barFraction <= playbackState.progress
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(((amp.coerceIn(15, 100) / 100f) * 22f).dp)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(
+                                                    when {
+                                                        filled -> palette.mint
+                                                        fromMe -> palette.myBubbleText.copy(alpha = 0.55f)
+                                                        else -> palette.muted.copy(alpha = 0.5f)
+                                                    },
+                                                ),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "رسالة صوتية · ${attachment.durationSec} ثانية",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (fromMe) palette.myBubbleText.copy(alpha = 0.78f) else palette.muted,
+                                )
+                            }
                         }
                     }
                 }
@@ -243,9 +248,9 @@ fun MessageAttachmentCard(
                             )
                         }
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = "فتح الملف",
-                            tint = if (fromMe) palette.myBubbleText else palette.primary,
+                            tint = if (fromMe) palette.mint else palette.primary,
                             modifier = Modifier.size(18.dp),
                         )
                     }
