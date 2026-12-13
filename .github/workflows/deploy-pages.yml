@@ -1,4 +1,4 @@
-name: نشر موقع سراج على GitHub Pages
+name: نشر موقع ظل (Zill) على GitHub Pages
 
 on:
   push:

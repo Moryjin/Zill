@@ -1,14 +1,14 @@
-"""Generate Matte Stealth geometric Zill (ظل) icon assets across all Android & Web targets.
+"""Generate Obsidian Eclipse Zill (ظل) icon assets across all Android & Web targets.
 
-Design: Two overlapping matte geometric monoliths casting a protective eclipse shadow
-with a crisp Spectral Teal (#2DD4BF) signal accent on #080A0E Obsidian.
+Design: Brushed-platinum lunar crescent casting a precision obsidian eclipse shadow,
+accented by a pinpoint Spectral Teal (#2DD4BF) beacon glint on #07090D Obsidian.
 All foreground geometry sits strictly inside the Android 66% adaptive safe zone.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 APP_RES = ROOT / "app" / "src" / "main" / "res"
@@ -17,97 +17,88 @@ WEB_ASSETS = ROOT / "website" / "assets"
 
 S = 2048  # 2x supersampled master canvas -> downsampled via LANCZOS
 
-BG_OBSIDIAN = (8, 10, 14, 255)          # #080A0E
-SHADOW_MONOLITH = (28, 36, 52, 255)     # #1C2434
-PLATINUM_FRONT = (243, 244, 246, 255)   # #F3F4F6
-SPECTRAL_TEAL = (45, 212, 191, 255)     # #2DD4BF
-RIM_HAIRLINE = (255, 255, 255, 22)
+BG_TOP = (18, 25, 38)           # #121926
+BG_BOTTOM = (7, 9, 13)          # #07090D
+PLATINUM_TOP = (248, 250, 252)  # #F8FAFC
+PLATINUM_BOT = (203, 213, 225)  # #CBD5E1
+SPECTRAL_TEAL = (45, 212, 191, 255)  # #2DD4BF
+
+
+def make_vertical_gradient(size: int, top_rgb: tuple[int, int, int], bot_rgb: tuple[int, int, int]) -> Image.Image:
+    grad = Image.new("RGBA", (1, size))
+    px = grad.load()
+    for y in range(size):
+        t = y / max(1, size - 1)
+        r = int(top_rgb[0] + (bot_rgb[0] - top_rgb[0]) * t)
+        g = int(top_rgb[1] + (bot_rgb[1] - top_rgb[1]) * t)
+        b = int(top_rgb[2] + (bot_rgb[2] - top_rgb[2]) * t)
+        px[0, y] = (r, g, b, 255)
+    return grad.resize((size, size), Image.Resampling.BILINEAR)
 
 
 def make_background(size: int) -> Image.Image:
-    """Pure matte obsidian background (#080A0E) with ultra-subtle radial depth."""
-    img = Image.new("RGBA", (size, size), BG_OBSIDIAN)
-    draw = ImageDraw.Draw(img)
-    # Subtle geometric concentric framing ring
-    r = int(size * 0.41)
-    cx = cy = size // 2
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 10), width=max(2, size // 512))
+    """Deep layered Obsidian Eclipse backdrop with soft upper-right teal atmospheric whisper."""
+    img = make_vertical_gradient(size, BG_TOP, BG_BOTTOM)
+    glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(glow)
+    gx, gy = int(size * 0.62), int(size * 0.36)
+    gr = int(size * 0.34)
+    d.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=(45, 212, 191, 46))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=size * 0.14))
+    img = Image.alpha_composite(img, glow)
     return img
 
 
-def draw_zill_geometry(size: int, scale: float = 1.0, monochrome: bool = False) -> Image.Image:
-    """Render the geometric Zill eclipse-monolith emblem on a transparent canvas."""
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    cx = size * 0.5
-    cy = size * 0.5
-    u = size * 0.001 * scale  # 1u = 0.1% of canvas
+def draw_eclipse_mark(size: int, scale: float = 1.0, monochrome: bool = False) -> Image.Image:
+    """Render the Obsidian Eclipse crescent + Spectral Teal beacon on a transparent canvas."""
+    cx = size * 0.50
+    cy = size * 0.50
+    r = size * 0.255 * scale
 
-    # Back shadow monolith (shifted bottom-left to cast a crisp eclipse shadow)
-    back_box = [
-        cx - 245 * u,
-        cy - 170 * u,
-        cx + 125 * u,
-        cy + 200 * u,
-    ]
-    back_r = int(round(88 * u))
-
-    # Front platinum speech-shield monolith (shifted top-right)
-    front_box = [
-        cx - 125 * u,
-        cy - 235 * u,
-        cx + 245 * u,
-        cy + 135 * u,
-    ]
-    front_r = int(round(88 * u))
-
-    # Inner circular eclipse cutout centered inside front monolith
-    cut_cx = cx + 52 * u
-    cut_cy = cy - 52 * u
-    cut_r = 108 * u
+    outer_box = [cx - r, cy - r, cx + r, cy + r]
+    cut_cx = cx + r * 0.36
+    cut_cy = cy - r * 0.17
+    cut_r = r * 0.85
     cut_box = [cut_cx - cut_r, cut_cy - cut_r, cut_cx + cut_r, cut_cy + cut_r]
 
-    # Spectral Teal signal beacon dot tucked cleanly in the lower-right corner
-    dot_cx = cx + 178 * u
-    dot_cy = cy + 178 * u
-    dot_r = 46 * u
+    dot_cx = cx + r * 0.56
+    dot_cy = cy - r * 0.38
+    dot_r = r * 0.205
     dot_box = [dot_cx - dot_r, dot_cy - dot_r, dot_cx + dot_r, dot_cy + dot_r]
 
+    # Crescent mask = outer circle minus offset eclipse disc
+    outer_m = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(outer_m).ellipse(outer_box, fill=255)
+    cut_m = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(cut_m).ellipse(cut_box, fill=255)
+    crescent_m = ImageChops.subtract(outer_m, cut_m)
+
     if monochrome:
-        m = Image.new("L", (size, size), 0)
-        d = ImageDraw.Draw(m)
-        # Back silhouette outline + solid front monolith minus cutout + beacon dot
-        d.rounded_rectangle(back_box, radius=back_r, outline=255, width=int(round(34 * u)))
-        d.rounded_rectangle(front_box, radius=front_r, fill=255)
-        cut_m = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(cut_m).ellipse(cut_box, fill=255)
-        m = ImageChops.subtract(m, cut_m)
+        m = crescent_m.copy()
         ImageDraw.Draw(m).ellipse(dot_box, fill=255)
         out = Image.new("RGBA", (size, size), (255, 255, 255, 0))
         out.putalpha(m)
         return out
 
-    # Full-color matte composition
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle(back_box, radius=back_r, fill=SHADOW_MONOLITH, outline=RIM_HAIRLINE, width=max(2, int(round(4 * u))))
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
-    # Render front monolith with transparent eclipse cutout
-    front_mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(front_mask).rounded_rectangle(front_box, radius=front_r, fill=255)
-    cut_mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(cut_mask).ellipse(cut_box, fill=255)
-    front_final_mask = ImageChops.subtract(front_mask, cut_mask)
+    # Subtle teal corona glow behind the beacon
+    corona = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    cr = dot_r * 3.4
+    ImageDraw.Draw(corona).ellipse(
+        [dot_cx - cr, dot_cy - cr, dot_cx + cr, dot_cy + cr],
+        fill=(45, 212, 191, 92),
+    )
+    corona = corona.filter(ImageFilter.GaussianBlur(radius=dot_r * 1.4))
+    canvas = Image.alpha_composite(canvas, corona)
 
-    front_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    front_fill = Image.new("RGBA", (size, size), PLATINUM_FRONT)
-    front_layer.paste(front_fill, (0, 0), front_final_mask)
-    canvas = Image.alpha_composite(canvas, front_layer)
+    # Brushed-platinum vertical gradient clipped to crescent mask
+    platinum_fill = make_vertical_gradient(size, PLATINUM_TOP, PLATINUM_BOT)
+    crescent_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    crescent_layer.paste(platinum_fill, (0, 0), crescent_m)
+    canvas = Image.alpha_composite(canvas, crescent_layer)
 
-    # Dark obsidian eclipse core inside the cutout for crisp depth over back monolith
-    core_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(core_layer).ellipse(cut_box, fill=BG_OBSIDIAN)
-    canvas = Image.alpha_composite(canvas, core_layer)
-
-    # Spectral Teal signal beacon dot
+    # Pinpoint Spectral Teal E2EE starlight beacon
     dot_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     ImageDraw.Draw(dot_layer).ellipse(dot_box, fill=SPECTRAL_TEAL)
     canvas = Image.alpha_composite(canvas, dot_layer)
@@ -135,12 +126,10 @@ def main() -> None:
     nodpi_ui.mkdir(parents=True, exist_ok=True)
 
     bg_hi = make_background(S)
-    # Adaptive foreground strictly inside Android 66% safe zone
-    fg_adaptive_hi = draw_zill_geometry(S, scale=0.88, monochrome=False)
-    # Full square / web icon uses bolder 1.18 scale
-    fg_full_hi = draw_zill_geometry(S, scale=1.18, monochrome=False)
+    fg_adaptive_hi = draw_eclipse_mark(S, scale=0.92, monochrome=False)
+    fg_full_hi = draw_eclipse_mark(S, scale=1.22, monochrome=False)
     icon_full_hi = Image.alpha_composite(bg_hi, fg_full_hi)
-    mono_hi = draw_zill_geometry(S, scale=0.88, monochrome=True)
+    mono_hi = draw_eclipse_mark(S, scale=0.92, monochrome=True)
 
     # 1. Android adaptive layers (432px nodpi)
     bg_hi.resize((432, 432), Image.Resampling.LANCZOS).convert("RGB").save(
@@ -156,7 +145,7 @@ def main() -> None:
     # 2. Brand & Splash icons (512px)
     brand_512 = icon_full_hi.resize((512, 512), Image.Resampling.LANCZOS)
     brand_rounded = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-    brand_rounded.paste(brand_512, (0, 0), make_rounded_mask(512, 116))
+    brand_rounded.paste(brand_512, (0, 0), make_rounded_mask(512, 118))
     brand_rounded.save(nodpi_app / "siraj_brand_icon.png", "PNG", optimize=True)
     brand_rounded.save(nodpi_ui / "siraj_brand_icon.png", "PNG", optimize=True)
     brand_rounded.save(WEB_ASSETS / "icon.png", "PNG", optimize=True)
@@ -185,7 +174,7 @@ def main() -> None:
         rd_out.paste(sq, (0, 0), make_circle_mask(px))
         rd_out.save(d / "ic_launcher_round.png", "PNG", optimize=True)
 
-    print("Generated all Zill (ظل) Android adaptive, mipmap, splash, and web icons successfully!")
+    print("Generated all Obsidian Eclipse Zill (ظل) Android & Web icons successfully!")
 
 
 if __name__ == "__main__":

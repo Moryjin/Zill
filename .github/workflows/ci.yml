@@ -1,4 +1,4 @@
-name: بناء وتحقق سراج (Kotlin Native)
+name: بناء وتحقق ظل · Zill (Kotlin Native)
 
 on:
   pull_request:
@@ -74,14 +74,14 @@ jobs:
       - name: رفع حزمة APK كـ Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: siraj-v8-kotlin-apk
+          name: zill-v9-kotlin-apk
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 30
 
       - name: رفع حزمة Play Store AAB وخريطة R8 كـ Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: siraj-v8-release-bundle
+          name: zill-v9-release-bundle
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/mapping/release/mapping.txt

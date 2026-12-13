@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 460" width="1280" height="460" role="img" aria-label="ظل · Zill — Obsidian Eclipse">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D1320"/>
+      <stop offset="100%" stop-color="#07090D"/>
+    </linearGradient>
+    <radialGradient id="topWash" cx="50%" cy="6%" r="65%">
+      <stop offset="0%" stop-color="#1D3354" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tealWash" cx="84%" cy="32%" r="44%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="sentBubble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#134E4A"/>
+      <stop offset="100%" stop-color="#0B2E31"/>
+    </linearGradient>
+    <linearGradient id="platCrescent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <mask id="bannerCrescent">
+      <rect width="160" height="160" fill="black"/>
+      <circle cx="78" cy="80" r="42" fill="white"/>
+      <circle cx="94" cy="72" r="36" fill="black"/>
+    </mask>
+    <pattern id="constellation" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.2" fill="#FFFFFF" fill-opacity="0.06"/>
+      <circle cx="32" cy="30" r="1.2" fill="#2DD4BF" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="460" rx="28" fill="url(#canvasBg)"/>
+  <rect width="1280" height="460" rx="28" fill="url(#topWash)"/>
+  <rect width="1280" height="460" rx="28" fill="url(#tealWash)"/>
+  <rect width="1280" height="460" rx="28" fill="url(#constellation)"/>
+  <rect x="1" y="1" width="1278" height="458" rx="27" fill="none" stroke="url(#rimStroke)" stroke-width="1.5"/>
+
+  <!-- Left Phone Preview Silhouette (Obsidian Eclipse Chat) -->
+  <g transform="translate(64, 52)">
+    <rect width="368" height="356" rx="28" fill="#0B0F17" stroke="url(#rimStroke)" stroke-width="1.5"/>
+    <!-- Header -->
+    <circle cx="44" cy="44" r="18" fill="#0F766E"/>
+    <text x="44" y="50" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Z</text>
+    <circle cx="57" cy="56" r="5" fill="#2DD4BF" stroke="#0B0F17" stroke-width="2"/>
+    <text x="76" y="42" fill="#F3F4F6" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Zill · Encrypted Thread</text>
+    <text x="76" y="59" fill="#2DD4BF" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Google Tink E2EE · Offline LAN Ready</text>
+    <line x1="20" y1="78" x2="348" y2="78" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+    <!-- Incoming bubble -->
+    <rect x="22" y="98" width="248" height="58" rx="16" fill="#141A24" stroke="url(#rimStroke)" stroke-width="1"/>
+    <text x="38" y="123" fill="#F3F4F6" font-family="Segoe UI, Arial, sans-serif" font-size="13">Obsidian Eclipse UI · 100% Zero-AI.</text>
+    <text x="38" y="143" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">16 KB Android 15+ native alignment</text>
+
+    <!-- Outgoing Obsidian-Teal bubble -->
+    <rect x="92" y="170" width="254" height="62" rx="16" fill="url(#sentBubble)" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/>
+    <text x="108" y="196" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="13">Private by design. Offline-Ready.</text>
+    <text x="108" y="217" fill="#99F6E4" font-family="Segoe UI, Arial, sans-serif" font-size="11">Permanent FLAG_SECURE · 10:42 ✓✓</text>
+
+    <!-- Interactive Voice Waveform Bubble -->
+    <rect x="22" y="246" width="234" height="44" rx="16" fill="#141A24" stroke="url(#rimStroke)" stroke-width="1"/>
+    <circle cx="44" cy="268" r="13" fill="#2DD4BF"/>
+    <polygon points="41,262 50,268 41,274" fill="#04201C"/>
+    <g fill="#2DD4BF">
+      <rect x="68" y="262" width="4" height="12" rx="2"/>
+      <rect x="76" y="256" width="4" height="24" rx="2"/>
+      <rect x="84" y="260" width="4" height="16" rx="2"/>
+      <rect x="92" y="254" width="4" height="28" rx="2"/>
+      <rect x="100" y="259" width="4" height="18" rx="2"/>
+      <rect x="108" y="263" width="4" height="10" rx="2"/>
+      <rect x="116" y="257" width="4" height="22" rx="2"/>
+      <rect x="124" y="261" width="4" height="14" rx="2" fill="#94A3B8" fill-opacity="0.5"/>
+      <rect x="132" y="256" width="4" height="24" rx="2" fill="#94A3B8" fill-opacity="0.5"/>
+      <rect x="140" y="262" width="4" height="12" rx="2" fill="#94A3B8" fill-opacity="0.5"/>
+      <rect x="148" y="258" width="4" height="20" rx="2" fill="#94A3B8" fill-opacity="0.5"/>
+      <rect x="156" y="263" width="4" height="10" rx="2" fill="#94A3B8" fill-opacity="0.5"/>
+    </g>
+    <rect x="180" y="257" width="38" height="22" rx="11" fill="#1F2937"/>
+    <text x="199" y="272" text-anchor="middle" fill="#2DD4BF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">1.5x</text>
+
+    <!-- Composer pill -->
+    <rect x="20" y="304" width="328" height="36" rx="18" fill="#10141C" stroke="#5E6B80" stroke-width="1"/>
+    <text x="42" y="326" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Message in Zill…</text>
+    <circle cx="330" cy="322" r="13" fill="#2DD4BF"/>
+  </g>
+
+  <!-- Right Editorial Brand Composition -->
+  <g transform="translate(490, 74)">
+    <!-- Emblem -->
+    <g transform="translate(0, 0)">
+      <circle cx="52" cy="52" r="50" fill="#101521" stroke="url(#rimStroke)" stroke-width="1.5"/>
+      <g transform="translate(2, 2) scale(0.625)">
+        <circle cx="78" cy="80" r="42" fill="url(#platCrescent)" mask="url(#bannerCrescent)"/>
+        <circle cx="101" cy="63" r="8.5" fill="#2DD4BF"/>
+      </g>
+    </g>
+
+    <text x="124" y="54" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800">Zill · ظل</text>
+    <text x="126" y="88" fill="#2DD4BF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Private by design. Offline-Ready.</text>
+
+    <text x="0" y="156" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600">Obsidian Eclipse · Native Kotlin &amp; Jetpack Compose</text>
+    <text x="0" y="190" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="15.5">Google Tink E2EE · Wi-Fi LAN NSD &amp; Bluetooth RFCOMM · Night Amethyst Private Vault</text>
+    <text x="0" y="216" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="15.5">100% Zero-AI · Zero-Ads · Permanent FLAG_SECURE · Local Bundled Arabic Typography</text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 250)">
+      <rect x="0" y="0" width="144" height="36" rx="18" fill="#10141C" stroke="#2DD4BF" stroke-opacity="0.4"/>
+      <text x="72" y="23" text-anchor="middle" fill="#2DD4BF" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">v9.0.0 · Eclipse</text>
+
+      <rect x="158" y="0" width="166" height="36" rx="18" fill="#10141C" stroke="url(#rimStroke)"/>
+      <text x="241" y="23" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">16 KB Page Aligned</text>
+
+      <rect x="338" y="0" width="176" height="36" rx="18" fill="#10141C" stroke="url(#rimStroke)"/>
+      <text x="426" y="23" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Arabic RTL + English</text>
+
+      <rect x="528" y="0" width="148" height="36" rx="18" fill="#18122B" stroke="#8B5CF6" stroke-opacity="0.5"/>
+      <text x="602" y="23" text-anchor="middle" fill="#C4B5FD" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Private Vault</text>
+    </g>
+
+    <text x="0" y="322" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="13">Crafted by Abdulazim Al-Shariqi (Moryjin) · Open Source under MIT License</text>
+  </g>
+</svg>
