@@ -1,12 +1,11 @@
 <div align="center">
   <img src="website/assets/icon.svg" alt="Zill App Icon" width="108" height="108" />
 
-  <h1>Zill · ظل</h1>
+  <h1>Zill · ظل (<code>v9.0.0</code>)</h1>
 
   <p>
-    <strong>Private by design. Offline-Ready.</strong><br />
-    <code>v9.0.0 · Obsidian Eclipse</code> — Native Arabic-first (RTL + English LTR) Android messenger built with <code>Kotlin 2.1.20</code> &amp; <code>Jetpack Compose Material 3</code><br />
-    <code>Google Tink</code> E2EE · Offline <code>Wi-Fi LAN</code> &amp; <code>Bluetooth RFCOMM</code> rooms · <code>Night Amethyst</code> Private Vault · Permanent <code>FLAG_SECURE</code> · <code>100% Zero-AI</code>
+    <strong>Private by design. Ready offline.</strong><br />
+    Open-source Arabic-first Android messenger built with <code>Kotlin 2.1.20</code> and <code>Jetpack Compose Material 3</code>, featuring <code>Google Tink</code> E2EE, offline <code>Wi-Fi LAN</code> and <code>Bluetooth RFCOMM</code> rooms, an isolated vault, and zero AI or ads.
   </p>
 
   <p>
@@ -14,20 +13,15 @@
       <img src="https://img.shields.io/badge/Download_APK-v9.0.0-2DD4BF?style=for-the-badge&logo=android&logoColor=04201C" alt="Download APK v9.0.0" />
     </a>
     <a href="https://moryjin.github.io/Zill/">
-      <img src="https://img.shields.io/badge/Website-Obsidian_Eclipse-07090D?style=for-the-badge&logo=githubpages&logoColor=2DD4BF" alt="Live Website" />
+      <img src="https://img.shields.io/badge/Website-Live_Site-07090D?style=for-the-badge&logo=githubpages&logoColor=2DD4BF" alt="Live Website" />
     </a>
     <a href="https://github.com/Moryjin/Zill/actions/workflows/ci.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Zill/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=10B981" alt="Android Kotlin CI" />
     </a>
-    <img src="https://img.shields.io/badge/16KB_Pages-Android_15%2B-0F766E?style=for-the-badge" alt="16KB Page Aligned" />
-    <img src="https://img.shields.io/badge/Zero_AI-100%25_Private-141A24?style=for-the-badge" alt="Zero AI" />
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" />
-    </a>
   </p>
 
   <p>
-    <a href="https://github.com/Moryjin/Zill/releases/latest"><strong>Releases (APK + AAB)</strong></a>
+    <a href="https://github.com/Moryjin/Zill/releases/latest"><strong>Download (APK + AAB)</strong></a>
     &nbsp;·&nbsp;
     <a href="https://moryjin.github.io/Zill/"><strong>Official Website</strong></a>
     &nbsp;·&nbsp;
@@ -44,35 +38,31 @@
   <img src="docs/images/zill-hero-banner.svg" alt="Zill v9.0.0 Obsidian Eclipse Banner" width="100%" />
 </div>
 
----
+## Rebrand & Seamless Upgrade from Siraj
 
-> **Rebrand & Seamless Upgrade Note:**
-> **Zill (ظل)** is the official new identity of **Siraj Messenger**, crafted by **Abdulazim Al-Shariqi (Mori / `Moryjin`)**. The Android application ID (`com.app.sirajmessenger`), permanent `RSA-2048` signing key, and database schemas are intentionally preserved so existing users upgrade cleanly without losing data.
+**Zill (ظل)** is the new name and identity of **Siraj Messenger**, built by **Abdulazim Al-Shariqi (Mori / `Moryjin`)**. The Android application ID (`com.app.sirajmessenger`), permanent `RSA-2048` signing key, and database schemas stay unchanged so existing users can upgrade in place without losing conversations.
 
-## What's New in `Zill v9.0.0` (`Obsidian Eclipse`)
+## What's Inside `Zill v9.0.0` (`Obsidian Eclipse`)
 
-- **Obsidian Eclipse Design Language (Dark · AMOLED · Light)**: Layered obsidian atmospheric canvas, circular Eclipse emblem, circular gradient avatars, slim translucent bottom navigation bar with a `0.5dp` top hairline, and mathematically verified WCAG contrast (`>= 4.5:1` text, `>= 3:1` input borders).
-- **Flagship Core Messaging**:
-  - Edge-to-edge flat conversation rows (`52dp` avatars, `0.5dp` inset dividers, haptic swipe-to-mute & move-to-vault with Undo).
-  - Subtle procedural `SirajChatWallpaperCanvas`, Obsidian-Teal sent bubbles (`#0F3D3E`), floating scroll-to-bottom FAB with unread counter, and a single-row composer with smooth `Mic ↔ Send` morphing.
-  - **Interactive LTR Voice Notes**: Tap/drag scrubbing (`seekVoicePlayback`) and real `1x / 1.5x / 2x` playback speed (`cyclePlaybackSpeed`).
-- **Private Vault (`Night Amethyst`)**: Exclusive `#8B5CF6` atmospheric shift with a tactile circular numeric keypad, glowing PIN dots, and persistent escalating lockout.
-- **Permanent `FLAG_SECURE`**: OS-level screenshot & screen-recording protection is permanently enforced across the app.
-- **16 KB ELF Page Alignment (`Android 15+`)**: Upgraded `stream-webrtc-android` to `1.3.10` with `jniLibs { useLegacyPackaging = false }`; all bundled `.so` binaries verified at `PT_LOAD = 0x4000`.
-- **100% Zero-AI & Zero-Ads**: Enforced automatically via GitHub Actions CI, with 100% locally bundled `Readex Pro` & `IBM Plex Sans Arabic` fonts and zero GMS/Firebase.
+Version `v9.0.0` introduces the `Obsidian Eclipse` visual system in Dark, AMOLED, and Light modes with locally bundled `Readex Pro` and `IBM Plex Sans Arabic` fonts and unit-tested WCAG contrast (`>= 4.5:1` text, `>= 3:1` input borders).
 
----
+Key capabilities in this release:
+- **Core Messaging & Interactive Voice**: Flat conversation rows with swipe-to-mute and move-to-vault (with Undo), a subtle procedural chat wallpaper (`SirajChatWallpaperCanvas`), a floating scroll-to-bottom button with unread count, and interactive LTR voice waveforms supporting tap/drag scrubbing (`seekVoicePlayback`) and `1x / 1.5x / 2x` playback speeds.
+- **Offline Nearby Rooms**: `Wi-Fi LAN` rooms with automatic `NsdManager` discovery, encrypted `Bluetooth RFCOMM` messaging (`AEAD`), and a `WorkManager` outbox for queued messages.
+- **Private Vault (`Night Amethyst`) & Screen Protection**: An isolated `#8B5CF6` vault screen with a circular numeric keypad and persistent escalating lockout, paired with permanent OS-level `FLAG_SECURE` screenshot and screen-recording protection across the app.
+- **Android 15+ & Zero-AI Compliance**: Upgraded `stream-webrtc-android` to `1.3.10` with `jniLibs { useLegacyPackaging = false }`, verified `16 KB` ELF page alignment (`PT_LOAD = 0x4000`), zero GMS/Firebase, and an automated GitHub Actions check enforcing zero AI SDKs and zero ads.
 
 ## Security & Scope Transparency
 
-We commit to **Private by design. Offline-Ready.** — never overstated claims like "Untraceable":
+We describe Zill as **Private by design. Ready offline.**, and intentionally avoid overstated promises like "Untraceable":
 
-- **Cloud Metadata**: When using cloud sync (`Supabase`), transport metadata (IP, timestamps, payload sizes) remains visible to the server despite `E2EE`.
-- **1:1 Cryptography (`SirajE2eeProtocol`)**: Built on `Google Tink` (`X25519`, `Ed25519`, `HKDF-SHA256`, `AES-256-GCM`) with immediate `OPK` deletion and fail-closed ciphertext checks. `Double Ratchet` (Post-Compromise Security) and `SQLCipher` local DB encryption remain on the roadmap.
+- **Cloud Metadata**: When cloud sync (`Supabase`) is enabled, transport metadata (IP addresses, timestamps, payload sizes) remains visible to the server despite `E2EE`.
+- **1:1 Cryptography (`SirajE2eeProtocol`)**: Built on `Google Tink` (`X25519`, `Ed25519`, `HKDF-SHA256`, `AES-256-GCM`) with immediate `OPK` deletion and fail-closed ciphertext checks. It currently uses a one-shot handshake; `Double Ratchet` and `SQLCipher` local `Room` DB encryption are planned next. See [`SECURITY_PLAN.md`](SECURITY_PLAN.md).
 - **Groups & Calls**: Group messages and stories travel over `RLS`-hardened `TLS`; `WebRTC` calls (`DTLS-SRTP` + `Ed25519` signaling) are currently audio-only.
-- **Self-Hosting (`deploy/docker-compose.yml`)**: Starter stack (`PostgreSQL 15`, `GoTrue`, `PostgREST`, `Coturn`); `supabase/realtime`, `supabase/storage-api`, and `Kong`/`Nginx` are not bundled yet.
+- **Self-Hosting (`deploy/docker-compose.yml`)**: Starter stack (`PostgreSQL 15`, `GoTrue`, `PostgREST`, `Coturn`). `supabase/realtime`, `supabase/storage-api`, and `Kong`/`Nginx` are not bundled yet.
 
-## Build & Test (`JDK 17` + `Android SDK 35`)
+<details>
+<summary>Build &amp; test locally (JDK 17 + Android SDK 35)</summary>
 
 ```bash
 git clone https://github.com/Moryjin/Zill.git
@@ -81,6 +71,8 @@ cd Zill
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
+</details>
+
 ## License
 
-Crafted by **Abdulazim Al-Shariqi (Mori / `Moryjin`)**. Released under the [MIT License](LICENSE). Legacy Expo v3 code is archived on [`archive/expo-v3`](https://github.com/Moryjin/Zill/tree/archive/expo-v3).
+Built by **Abdulazim Al-Shariqi (Mori / `Moryjin`)** and released under the [MIT License](LICENSE). The legacy Expo v3 codebase is archived on [`archive/expo-v3`](https://github.com/Moryjin/Zill/tree/archive/expo-v3).
